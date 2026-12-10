@@ -159,10 +159,6 @@
 
     const OWNER_NAME = "Monika";
     const PHONE_DISPLAY = "+91 9628074303";
-    const PHONE_TEL_HREF = "tel:+919628074303";
-    const WHATSAPP_URL = "https://wa.me/919628074303?text=" + encodeURIComponent(
-      "Namaskara Monika, I would like general information regarding Karnataka State Guest House and nearby accommodation options near Sri Raghavendra Swamy Mutt."
-    );
     const ADDRESS_TEXT = "H no 516 sewa nagar Ghaziabad 201001 uttar pradesh";
     const MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ADDRESS_TEXT);
 
@@ -531,8 +527,6 @@
      */
     function renderIcon(name, classes = "w-5 h-5") {
       const icons = {
-        phone: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>`,
-        whatsapp: `<svg class="${classes}" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.141 5.266-1.375c1.469.797 3.109 1.219 4.766 1.219h.016c5.5 0 9.969-4.453 9.969-9.969 0-2.656-1.031-5.156-2.922-7.047S14.688 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-1.984 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.734-.641-3.047-1.312-5.031-4.375-5.188-4.578-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.062-2.516c.281-.297.609-.375.812-.375.203 0 .406 0 .594.016.188.016.453-.078.703.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.391-.422.516-.141.141-.281.297-.125.578.156.281.703 1.156 1.5 1.875 1.031.922 1.906 1.203 2.188 1.344.281.141.438.109.609-.062.172-.172.703-.828.891-1.109.188-.281.375-.234.625-.141.25.094 1.594.75 1.875.891.281.141.469.203.531.328.078.125.078.719-.172 1.422z" /></svg>`,
         wifi: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.043a5.25 5.25 0 017.424 0M5.106 11.861c3.808-3.807 9.98-3.807 13.788 0M1.924 8.679c5.565-5.565 14.587-5.565 20.152 0M12 18.75h.008v.008H12v-.008z" /></svg>`,
         parking: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-8.25" /></svg>`,
         restaurant: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.871c1.355 0 2.697.056 4.024.166C17.155 8.51 18 9.473 18 10.608v2.513M15 8.25v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0L3 16.5m15-3.379a48.474 48.474 0 00-6-.371c-2.032 0-4.034.126-6 .371m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.169c0 .621-.504 1.125-1.125 1.125H4.125A1.125 1.125 0 013 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 016 13.12M12.225 3.6c.426.357.775.814.775 1.375 0 .56-.349 1.018-.775 1.375" /></svg>`,
@@ -551,33 +545,9 @@
 
     /**
      * =========================================================================
-     * SHARED UI COMPONENTS (HEADER, ACTION BUTTONS, FOOTER)
+     * SHARED UI COMPONENTS (HEADER & FOOTER)
      * =========================================================================
      */
-    function renderContactButtons({ compact = false } = {}) {
-      const btnPad = compact ? "px-3.5 py-2 text-xs sm:text-sm" : "px-5 py-3 text-sm sm:text-base";
-      return `
-        <div class="flex flex-wrap items-center gap-3">
-          <a
-            href="${WHATSAPP_URL}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold ${btnPad} shadow-soft transition cursor-pointer"
-          >
-            ${renderIcon("whatsapp", "w-4 h-4 shrink-0")}
-            <span>WhatsApp ${PHONE_DISPLAY}</span>
-          </a>
-          <a
-            href="${PHONE_TEL_HREF}"
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-brass-500 hover:bg-brass-600 text-temple-950 font-semibold ${btnPad} shadow-soft transition cursor-pointer"
-          >
-            ${renderIcon("phone", "w-4 h-4 shrink-0")}
-            <span>Call ${PHONE_DISPLAY}</span>
-          </a>
-        </div>
-      `;
-    }
-
     function renderHeader() {
       const navLinks = [
         { label: "Home", path: "/" },
@@ -593,11 +563,11 @@
           <div class="bg-temple-950 text-sandstone-100 text-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
               <p class="text-sandstone-200">
-                <span class="font-semibold text-brass-400">Informational Guide:</span> Nearby hotels &amp; pilgrim stay details near Sri Raghavendra Swamy Mutt
+                <span class="font-semibold text-brass-400">Informational Platform:</span> Nearby hotels &amp; pilgrim stay details near Sri Raghavendra Swamy Mutt — No bookings or reservations
               </p>
               <div class="flex items-center gap-4">
-                <span class="hidden sm:inline text-sandstone-300">Owner: <strong class="text-white font-medium">${OWNER_NAME}</strong></span>
-                <a href="${PHONE_TEL_HREF}" class="hover:text-brass-400 font-medium transition">Call ${PHONE_DISPLAY}</a>
+                <span class="text-sandstone-300">Owner: <strong class="text-white font-medium">${OWNER_NAME}</strong></span>
+                <span class="hidden sm:inline text-sandstone-300">${PHONE_DISPLAY}</span>
               </div>
             </div>
           </div>
@@ -619,7 +589,7 @@
                     Karnataka State Guest House
                   </span>
                   <span class="block text-[11px] font-medium text-slateink-700 tracking-wide">
-                    Near Sri Raghavendra Swamy Mutt
+                    Informational Guide Near Sri Raghavendra Swamy Mutt
                   </span>
                 </div>
               </button>
@@ -644,24 +614,11 @@
                 }).join("")}
               </nav>
 
-              <!-- Desktop Quick Call & WhatsApp -->
-              <div class="hidden md:flex items-center gap-2.5">
-                <a
-                  href="${WHATSAPP_URL}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer"
-                >
-                  ${renderIcon("whatsapp", "w-3.5 h-3.5")}
-                  <span>WhatsApp</span>
-                </a>
-                <a
-                  href="${PHONE_TEL_HREF}"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-brass-500 hover:bg-brass-600 text-temple-950 transition cursor-pointer"
-                >
-                  ${renderIcon("phone", "w-3.5 h-3.5")}
-                  <span>Call</span>
-                </a>
+              <!-- Desktop Informational Badge -->
+              <div class="hidden md:flex items-center">
+                <span class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-sandstone-100 border border-sandstone-200 text-temple-950">
+                  Informational Only
+                </span>
               </div>
 
               <!-- Mobile Menu Toggle -->
@@ -705,24 +662,9 @@
                         `;
                       }).join("")}
                     </div>
-                    <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-                      <a
-                        href="${WHATSAPP_URL}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition"
-                      >
-                        ${renderIcon("whatsapp", "w-4 h-4")}
-                        <span>WhatsApp ${PHONE_DISPLAY}</span>
-                      </a>
-                      <a
-                        href="${PHONE_TEL_HREF}"
-                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-brass-500 hover:bg-brass-600 text-temple-950 transition"
-                      >
-                        ${renderIcon("phone", "w-4 h-4")}
-                        <span>Call ${PHONE_DISPLAY}</span>
-                      </a>
-                    </div>
+                    <p class="pt-1 px-1 text-xs text-slateink-700">
+                      Informational platform only — no bookings, reservations, or inquiries handled here.
+                    </p>
                   </div>
                 `
                 : ""
@@ -748,11 +690,11 @@
                   </h2>
                 </div>
                 <p class="text-sm text-sandstone-200 leading-relaxed max-w-xl">
-                  A quiet stay, close to Sri Raghavendra Swamy Mutt. Clean rooms, essential pilgrim amenities, and helpful local guidance for visitors exploring accommodation options near Mantralayam.
+                  A quiet stay, close to Sri Raghavendra Swamy Mutt. Clean rooms, essential pilgrim amenities, and helpful general information for visitors exploring accommodation options near Mantralayam.
                 </p>
-                <div class="pt-1">
-                  ${renderContactButtons({ compact: true })}
-                </div>
+                <p class="text-xs font-medium text-brass-400">
+                  Strictly informational — we do not provide bookings, reservations, inquiries, or payments.
+                </p>
               </div>
 
               <!-- Quick Navigation -->
@@ -772,7 +714,7 @@
               <!-- Owner & Address Details -->
               <div>
                 <h3 class="text-sm font-semibold uppercase tracking-wider text-brass-400 mb-4">
-                  Contact &amp; Address
+                  Information &amp; Address
                 </h3>
                 <div class="space-y-3 text-sm text-sandstone-200">
                   <div>
@@ -784,8 +726,8 @@
                     <span class="leading-relaxed block">${ADDRESS_TEXT}</span>
                   </div>
                   <div>
-                    <span class="block text-xs uppercase tracking-wider text-sandstone-300/80">Phone &amp; WhatsApp</span>
-                    <a href="${PHONE_TEL_HREF}" class="font-semibold text-brass-400 hover:underline">${PHONE_DISPLAY}</a>
+                    <span class="block text-xs uppercase tracking-wider text-sandstone-300/80">Listed Number</span>
+                    <span class="font-semibold text-sandstone-100">${PHONE_DISPLAY}</span>
                   </div>
                 </div>
               </div>
@@ -844,9 +786,22 @@
                   Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.
                 </p>
 
-                <!-- Direct WhatsApp & Call Actions -->
-                <div class="pt-1">
-                  ${renderContactButtons()}
+                <!-- Page Navigation & Slide Controls -->
+                <div class="pt-1 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    data-nav="/rooms"
+                    class="px-5 py-3 rounded-xl bg-brass-500 hover:bg-brass-600 text-temple-950 text-sm font-semibold shadow-soft transition cursor-pointer"
+                  >
+                    Explore Rooms Information
+                  </button>
+                  <button
+                    type="button"
+                    data-nav="/amenities"
+                    class="px-5 py-3 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/20 text-sandstone-100 text-sm font-semibold transition cursor-pointer"
+                  >
+                    View Pilgrim Amenities
+                  </button>
                 </div>
 
                 <!-- Slide Controls & Indicators -->
@@ -1043,16 +998,11 @@
                         data-nav="/rooms"
                         class="text-sm font-semibold text-temple-900 hover:text-brass-600 transition cursor-pointer"
                       >
-                        View room details
+                        View room details &rarr;
                       </button>
-                      <a
-                        href="${WHATSAPP_URL}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="px-3.5 py-2 rounded-xl bg-sandstone-100 hover:bg-sandstone-200 text-temple-950 text-xs font-semibold transition"
-                      >
-                        Ask on WhatsApp
-                      </a>
+                      <span class="text-xs font-medium text-slateink-700">
+                        Informational overview
+                      </span>
                     </div>
                   </article>
                 `).join("")}
@@ -1191,20 +1141,20 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div class="lg:col-span-7 space-y-4">
                     <span class="inline-block text-xs font-bold uppercase tracking-widest text-brass-400">
-                      Direct Information &amp; Contact
+                      Informational Details &amp; Address
                     </span>
                     <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-white">
-                      Connect with ${OWNER_NAME}
+                      Karnataka State Guest House
                     </h2>
                     <p class="text-sm sm:text-base text-sandstone-200 leading-relaxed">
-                      Reach out via WhatsApp or phone call for general pilgrim stay guidance, room feature questions, and information regarding nearby stays around Sri Raghavendra Swamy Mutt.
+                      General informational reference for pilgrims exploring rooms, amenities, and nearby accommodation options around Sri Raghavendra Swamy Mutt. This website does not provide bookings, reservations, or inquiries.
                     </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                       <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4">
                         <span class="block text-xs uppercase tracking-wider text-brass-400">Owner</span>
                         <span class="mt-1 block text-base font-semibold text-white">${OWNER_NAME}</span>
                       </div>
-                      <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4">
+                      <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4 sm:col-span-2">
                         <span class="block text-xs uppercase tracking-wider text-brass-400">Address</span>
                         <span class="mt-1 block text-sm font-medium text-sandstone-100 leading-snug">${ADDRESS_TEXT}</span>
                       </div>
@@ -1212,21 +1162,24 @@
                   </div>
                   <div class="lg:col-span-5 space-y-4 lg:border-l lg:border-sandstone-100/15 lg:pl-8">
                     <p class="text-sm font-medium text-sandstone-200">
-                      Direct phone and WhatsApp line:
+                      Reference information &amp; location view:
                     </p>
-                    ${renderContactButtons()}
+                    <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4 text-sm">
+                      <span class="block text-xs uppercase tracking-wider text-brass-400">Listed Contact Number</span>
+                      <span class="mt-1 block font-semibold text-white">${PHONE_DISPLAY}</span>
+                    </div>
                     <div class="pt-1 flex flex-wrap gap-3">
                       <button
                         id="copy-address-home-btn"
                         type="button"
-                        class="px-4 py-2 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/20 text-xs font-semibold text-sandstone-100 transition cursor-pointer"
+                        class="px-4 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/20 text-xs font-semibold text-sandstone-100 transition cursor-pointer"
                       >
                         Copy Address
                       </button>
                       <button
                         type="button"
                         data-nav="/location"
-                        class="px-4 py-2 rounded-xl bg-sandstone-100/10 hover:bg-sandstone-100/20 text-xs font-semibold text-brass-400 transition cursor-pointer"
+                        class="px-4 py-2.5 rounded-xl bg-brass-500 hover:bg-brass-600 text-temple-950 text-xs font-semibold transition cursor-pointer"
                       >
                         Full Location Page &rarr;
                       </button>
@@ -1364,10 +1317,12 @@
                   Rooms for every kind of visit
                 </h1>
                 <p class="mt-3 text-base text-slateink-700 leading-relaxed">
-                  From a simple overnight halt to a longer stay with family — pick what fits your trip.
+                  From a simple overnight halt to a longer stay with family — pick what fits your trip. Informational descriptions shown below.
                 </p>
               </div>
-              ${renderContactButtons({ compact: true })}
+              <span class="self-start lg:self-auto inline-flex items-center px-4 py-2 rounded-xl bg-sandstone-100 border border-sandstone-200 text-xs font-semibold text-temple-950">
+                Informational Only — No Booking Service
+              </span>
             </div>
 
             <!-- Detailed Room Cards -->
@@ -1421,23 +1376,17 @@
                         </div>
                       </div>
 
-                      <div class="pt-2 flex flex-wrap items-center gap-3">
-                        <a
-                          href="${WHATSAPP_URL}"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition"
+                      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-sandstone-100">
+                        <span class="text-xs font-medium text-slateink-700">
+                          General room information for pilgrims visiting near Sri Raghavendra Swamy Mutt.
+                        </span>
+                        <button
+                          type="button"
+                          data-nav="/amenities"
+                          class="text-xs font-semibold text-temple-900 hover:text-brass-600 transition cursor-pointer"
                         >
-                          ${renderIcon("whatsapp", "w-4 h-4")}
-                          <span>Enquire About ${room.name}</span>
-                        </a>
-                        <a
-                          href="${PHONE_TEL_HREF}"
-                          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sandstone-100 hover:bg-sandstone-200 text-temple-950 text-sm font-semibold transition"
-                        >
-                          ${renderIcon("phone", "w-4 h-4")}
-                          <span>Call ${PHONE_DISPLAY}</span>
-                        </a>
+                          See included amenities &rarr;
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1447,7 +1396,7 @@
 
             <!-- Informational Reminder -->
             <div class="mt-10 rounded-2xl bg-sandstone-100 border border-sandstone-200 p-5 text-xs sm:text-sm text-slateink-800 leading-relaxed">
-              <strong class="text-temple-950">Information Note:</strong> Room details above are shared for general pilgrim guidance. Karnataka State Guest House does not process online hotel reservations or payments; please verify room availability and details directly.
+              <strong class="text-temple-950">Information Note:</strong> Room details above are shared strictly for general pilgrim information. Karnataka State Guest House does not provide bookings, reservations, inquiries, or payments.
             </div>
           </div>
         </div>
@@ -1489,13 +1438,19 @@
             <div class="mt-12 rounded-3xl bg-sandstone-100 border border-sandstone-200 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div>
                 <h2 class="font-editorial text-2xl font-bold text-temple-950">
-                  Need assistance for senior citizens or family travel?
+                  Informational overview of pilgrim stay facilities
                 </h2>
                 <p class="mt-1.5 text-sm text-slateink-700 max-w-2xl">
-                  Speak with ${OWNER_NAME} via WhatsApp or phone call for general pilgrim stay guidance near Sri Raghavendra Swamy Mutt.
+                  Karnataka State Guest House shares general details for pilgrims visiting near Sri Raghavendra Swamy Mutt without handling bookings, reservations, or inquiries.
                 </p>
               </div>
-              ${renderContactButtons({ compact: true })}
+              <button
+                type="button"
+                data-nav="/location"
+                class="self-start lg:self-auto px-5 py-3 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-sm font-semibold transition cursor-pointer"
+              >
+                View Location Details &rarr;
+              </button>
             </div>
           </div>
         </div>
@@ -1512,7 +1467,7 @@
                 Location, Owner &amp; Pilgrim Context
               </h1>
               <p class="mt-3 text-base text-slateink-700 leading-relaxed">
-                View owner details, address information, direct contact options, and guidance for travelers visiting near Sri Raghavendra Swamy Mutt.
+                View owner details, address information, and informational guidance for travelers visiting near Sri Raghavendra Swamy Mutt.
               </p>
             </div>
 
@@ -1536,13 +1491,9 @@
                   </div>
 
                   <div class="pt-4">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slateink-700 block">WhatsApp &amp; Phone</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slateink-700 block">Listed Reference Number</span>
                     <p class="mt-1 text-base font-semibold text-temple-900">${PHONE_DISPLAY}</p>
                   </div>
-                </div>
-
-                <div class="pt-2">
-                  ${renderContactButtons()}
                 </div>
 
                 <div class="flex flex-wrap gap-3 pt-2">
@@ -1559,7 +1510,7 @@
                     rel="noopener noreferrer"
                     class="px-4 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-xs sm:text-sm font-semibold transition"
                   >
-                    Open in Google Maps &rarr;
+                    Open Map Reference &rarr;
                   </a>
                 </div>
               </div>
@@ -1585,7 +1536,7 @@
                 </div>
 
                 <div class="rounded-2xl bg-temple-950 text-sandstone-100 p-4 text-xs leading-relaxed">
-                  <strong class="text-brass-400">No Booking / Payment Service:</strong> We do not book rooms or collect payments for third-party hotels. Please contact properties directly to confirm bookings and rates.
+                  <strong class="text-brass-400">Informational Platform Only:</strong> We do not provide bookings, reservations, inquiries, or payment processing. Please contact properties directly to verify bookings and rates.
                 </div>
               </div>
             </div>
