@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <!-- Viewport & SEO Metadata -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnataka State Guest House — Pilgrim Stay Information Near Sri Raghavendra Swamy Mutt</title>
+  <meta name="description" content="Karnataka State Guest House — Informational platform for pilgrims visiting Sri Raghavendra Swamy Mutt. Explore Deluxe Rooms, AC Rooms, VIP Suites, 8 pilgrim amenities, gallery, and location details." />
+
+  <!-- Google Fonts: Inter & Newsreader for calm, dignified editorial hospitality typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Theme Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
+          },
+          colors: {
+            sandstone: {
+              50: '#FCF9F4',
+              100: '#F6EFE3',
+              200: '#ECE0CC',
+              300: '#DECBA9',
+            },
+            temple: {
+              800: '#5A1E1D',
+              900: '#3E1212',
+              950: '#260909',
+            },
+            brass: {
+              400: '#D4A24C',
+              500: '#B8842E',
+              600: '#93651C',
+            },
+            slateink: {
+              700: '#3B3532',
+              800: '#26211F',
+              900: '#171413',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(38, 18, 18, 0.08)',
+            'card': '0 4px 20px -4px rgba(38, 18, 18, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle styling for slide transitions and custom scrollbars */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FCF9F4;
+      color: #171413;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, Cambria, serif;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-enter {
+      animation: fadeSlideIn 0.32s ease-out forwards;
+    }
+
+    .hero-slide-img {
+      transition: transform 6s ease-out, opacity 0.7s ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-sandstone-50 text-slateink-900 selection:bg-temple-800 selection:text-sandstone-50">
+  <!-- Main Application Shell -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Lightbox Modal for Gallery Images -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-temple-950/90 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+  >
+    <div class="relative w-full max-w-4xl rounded-2xl bg-sandstone-50 border border-sandstone-200 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-sandstone-200 bg-sandstone-100">
+        <div>
+          <span id="lightbox-category" class="inline-block text-xs font-semibold uppercase tracking-wider text-brass-600 mb-0.5"></span>
+          <h3 id="lightbox-title" class="text-lg font-bold text-temple-950"></h3>
+        </div>
+        <button
+          id="lightbox-close"
+          type="button"
+          class="p-2.5 rounded-xl text-slateink-700 hover:bg-sandstone-200 hover:text-temple-950 transition cursor-pointer"
+          aria-label="Close image preview"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="bg-temple-950 flex items-center justify-center p-4 sm:p-6">
+        <div id="lightbox-visual" class="w-full max-h-[65vh] flex items-center justify-center rounded-xl overflow-hidden"></div>
+      </div>
+      <div class="px-5 py-4 bg-sandstone-50 border-t border-sandstone-200">
+        <p id="lightbox-caption" class="text-sm text-slateink-700 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl bg-temple-950 text-sandstone-50 px-4 py-3.5 shadow-xl border border-brass-500/40 flex items-center gap-3 text-sm"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-brass-400 shrink-0"></span>
+    <span id="toast-message" class="leading-snug"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KARNATAKA STATE GUEST HOUSE — DYNAMIC CLIENT-SIDE APPLICATION
+     * =========================================================================
+     * Architecture & State Overview:
+     * 1. Data Layer (SITE_DATA): Stores brand details, owner info, contact links,
+     *    hero slides, 3 room types, 8 pilgrim amenities, gallery items, and
+     *    informational nearby accommodation details.
+     * 2. Router Layer: Uses `window.history.pushState` with clean paths (`/`,
+     *    `/gallery`, `/rooms`, `/amenities`, `/location`) and never uses `#` hash
+     *    routes. Includes safe fallback handling if a sandboxed iframe restricts
+     *    root-relative path changes.
+     * 3. UI & Render Layer: Renders Header, Active Page View, Lightbox, Toast,
+     *    and Footer containing the required informational disclaimer.
+     * =========================================================================
+     */
+
+    const OWNER_NAME = "Monika";
+    const PHONE_DISPLAY = "+91 9628074303";
+    const ADDRESS_TEXT = "H no 516 sewa nagar Ghaziabad 201001 uttar pradesh";
+    const MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ADDRESS_TEXT);
+
+    const DISCLAIMER_TEXT =
+      "Disclaimer: Karnataka State Guest House is an informational platform that provides details about nearby hotels, guest houses, and accommodation facilities located near Sri Raghavendra Swamy Mutt. We do not provide hotel booking services, accept reservations, process payments, or act as a booking agent for any hotel or guest house. Our purpose is solely to share general information to help visitors find nearby accommodation options. All details, including hotel names, contact numbers, prices, and availability, are subject to change and should be verified directly with the respective property. Visitors are requested to contact hotels directly for bookings, room availability, pricing, and other enquiries. We are not responsible for any booking transactions, cancellations, payments, disputes, or services provided by third-party hotels or accommodation providers.";
+
+    /**
+     * Renders a real photograph with automatic fallback handling so broken links
+     * never leave blank boxes. Supports both remote URLs and uploaded local data URLs.
+     */
+    function renderRealPhoto({ src, alt, fallbackText, imgClass = "w-full h-full object-cover" }) {
+      const safeFallback = `https://placehold.co/1200x750/260909/E3B562?text=${encodeURIComponent(fallbackText || alt)}`;
+      return `
+        <img
+          src="${src}"
+          alt="${alt}"
+          loading="lazy"
+          class="${imgClass}"
+          onerror="this.onerror=null;this.src='${safeFallback}';"
+        />
+      `;
+    }
+
+    const HERO_SLIDES = [
+      {
+        id: "slide-1",
+        tag: "Mantralayam Pilgrim Stay Guide",
+        title: "A stay built for the Mutt's pilgrims",
+        subtitle: "A quiet stay, close to Sri Raghavendra Swamy Mutt",
+        caption: "Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.",
+        imageUrl: "https://images.pexels.com/photos/28347471/pexels-photo-28347471/free-photo-of-a-hotel-room-with-wooden-floors-and-a-large-bed.jpeg?auto=compress&cs=tinysrgb&w=1400",
+        imageAlt: "Quiet hotel bedroom with warm lighting and large bed for pilgrims"
+      },
+      {
+        id: "slide-2",
+        tag: "Clean Rooms & Family Comfort",
+        title: "Rooms for every kind of visit",
+        subtitle: "From a simple overnight halt to a longer stay with family — pick what fits your trip.",
+        caption: "Thoughtfully maintained Deluxe Rooms, popular AC Rooms, and spacious VIP Suites suited for solo devotees, elders, and multi-generation families.",
+        imageUrl: "https://images.pexels.com/photos/2373201/pexels-photo-2373201.jpeg?auto=compress&cs=tinysrgb&w=1400",
+        imageAlt: "Calm seating and relaxation space for resting between visits"
+      },
+      {
+        id: "slide-3",
+        tag: "Temple Proximity & Pilgrim Care",
+        title: "Close to Sri Raghavendra Swamy Mutt",
+        subtitle: "South Indian meals, 24/7 assistance, and elder-friendly care",
+        caption: "Helpful guidance on Mutt timings, prasadam and South Indian dining, round-the-clock desk support, and clear information on nearby lodging options.",
+        imageUrl: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1400&q=80",
+        imageAlt: "Welcoming guest house entrance and courtyard hospitality"
+      }
+    ];
+
+    const ROOMS_DATA = [
+      {
+        id: "deluxe-room",
+        name: "Deluxe Room",
+        popular: false,
+        summary: "Comfortable, no-frills rooms with the essentials covered.",
+        description:
+          "Ideal for pilgrims seeking a neat, quiet, and practical room for short or overnight visits around Mantralayam. Clean linens, calm lighting, and essential everyday comforts without unnecessary clutter.",
+        features: ["Free Wi-Fi", "LCD TV", "Attached Bathroom"],
+        idealFor: "Solo pilgrims, short overnight stays, and budget-conscious devotees",
+        stayNotes: "Quiet interior orientation, fresh daily upkeep, and easy access to the reception and dining areas.",
+        imageUrl: "https://images.pexels.com/photos/245535/pexels-photo-245535.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "Deluxe Room interior with clean seating and essential furnishings"
+      },
+      {
+        id: "ac-room",
+        name: "AC Room",
+        popular: true,
+        summary: "Air-conditioned comfort, useful through most of the year in Mantralayam.",
+        description:
+          "Our most requested room option for travelers visiting during warmer months or returning after midday darshan. Balanced climate control helps families and senior citizens rest comfortably.",
+        features: ["Air Conditioning", "Free Wi-Fi", "Room Service"],
+        idealFor: "Warm-weather travel, families with children, and senior pilgrims",
+        stayNotes: "Consistent cooling, responsive room service, and high-speed connectivity for travel coordination.",
+        imageUrl: "https://images.pexels.com/photos/28347471/pexels-photo-28347471/free-photo-of-a-hotel-room-with-wooden-floors-and-a-large-bed.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "Popular AC Room with comfortable bed and warm wood flooring"
+      },
+      {
+        id: "vip-suite",
+        name: "VIP Suite",
+        popular: false,
+        summary: "Extra space and a dedicated level of service for longer stays.",
+        description:
+          "Crafted for extended stays, multi-day sevas, or families who appreciate a separate living area and extra breathing room. Offers a calmer, more spacious setting to unwind between temple visits.",
+        features: ["VIP Treatment", "Living Area", "Breakfast Included"],
+        idealFor: "Extended multi-day stays, family groups, and unhurried retreats",
+        stayNotes: "Dedicated seating/living space, complimentary morning breakfast, and attentive personal assistance.",
+        imageUrl: "https://images.pexels.com/photos/3968061/pexels-photo-3968061.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "VIP Suite dining and living area for family and extended stays"
+      }
+    ];
+
+    const AMENITIES_DATA = [
+      {
+        id: "wifi",
+        title: "Free Wi-Fi",
+        shortDesc: "High-speed access across the property.",
+        detail: "Stay connected with family back home, check train or bus schedules, and review Mutt announcements with reliable property-wide Wi-Fi.",
+        badge: "Connectivity",
+        icon: "wifi"
+      },
+      {
+        id: "parking",
+        title: "Parking",
+        shortDesc: "Secure space for your vehicle.",
+        detail: "Travelers arriving by private car or family vehicle can park with peace of mind in a designated, well-lit area.",
+        badge: "Traveler Ease",
+        icon: "parking"
+      },
+      {
+        id: "restaurant",
+        title: "Restaurant",
+        shortDesc: "South Indian meals and prasadam.",
+        detail: "Enjoy wholesome South Indian breakfast, tiffins, and traditional meals suited to pilgrim routines alongside prasadam-inspired simplicity.",
+        badge: "Dining",
+        icon: "restaurant"
+      },
+      {
+        id: "service-24-7",
+        title: "24/7 Service",
+        shortDesc: "Round-the-clock front desk and room service.",
+        detail: "Early morning temple departures and late evening arrivals are supported by a round-the-clock desk and room service team.",
+        badge: "Anytime Support",
+        icon: "clock"
+      },
+      {
+        id: "security",
+        title: "Security",
+        shortDesc: "CCTV coverage and on-site personnel.",
+        detail: "Continuous CCTV monitoring in common corridors and attentive on-site staff help maintain a safe, calm environment for guests.",
+        badge: "Safety",
+        icon: "shield"
+      },
+      {
+        id: "housekeeping",
+        title: "Housekeeping",
+        shortDesc: "Daily cleaning and laundry service.",
+        detail: "Freshly tidied rooms, clean linens, and helpful laundry options keep multi-day pilgrim trips organized and comfortable.",
+        badge: "Upkeep",
+        icon: "sparkles"
+      },
+      {
+        id: "tour-guidance",
+        title: "Tour Guidance",
+        shortDesc: "Local help with Mutt timings and travel.",
+        detail: "Get practical local guidance on Sri Raghavendra Swamy Mutt darshan schedules, walking routes, and nearby temple stops.",
+        badge: "Local Help",
+        icon: "compass"
+      },
+      {
+        id: "special-care",
+        title: "Special Care",
+        shortDesc: "Extra assistance for elderly and disabled guests.",
+        detail: "Thoughtful, unhurried support for senior citizens and differently-abled pilgrims so every member of the family feels cared for.",
+        badge: "Elder & Accessibility",
+        icon: "heart"
+      }
+    ];
+
+    const INITIAL_GALLERY_ITEMS = [
+      {
+        id: "gal-1",
+        title: "Morning Courtyard & Pilgrim Walk",
+        category: "Surroundings",
+        caption: "Peaceful morning atmosphere near Sri Raghavendra Swamy Mutt, ideal for early darshan and quiet reflection.",
+        imageUrl: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80",
+        imageAlt: "Courtyard and entrance photo near Sri Raghavendra Swamy Mutt"
+      },
+      {
+        id: "gal-2",
+        title: "AC Room — Warm Weather Comfort",
+        category: "Rooms",
+        caption: "Popular AC Room designed for cool, restful sleep after warm days in Mantralayam.",
+        imageUrl: "https://images.pexels.com/photos/28347471/pexels-photo-28347471/free-photo-of-a-hotel-room-with-wooden-floors-and-a-large-bed.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "AC Room with large bed and wooden floor"
+      },
+      {
+        id: "gal-3",
+        title: "VIP Suite — Living & Rest Space",
+        category: "Rooms",
+        caption: "Spacious VIP Suite featuring a dedicated living area and breakfast included for longer stays.",
+        imageUrl: "https://images.pexels.com/photos/3968061/pexels-photo-3968061.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "VIP Suite table and seating space"
+      },
+      {
+        id: "gal-4",
+        title: "Deluxe Room — Essential Calm",
+        category: "Rooms",
+        caption: "Clean, practical Deluxe Room with Free Wi-Fi, LCD TV, and attached bathroom.",
+        imageUrl: "https://images.pexels.com/photos/245535/pexels-photo-245535.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "Deluxe Room seating and clean interior"
+      },
+      {
+        id: "gal-5",
+        title: "Dining & Kitchen Hospitality",
+        category: "Dining & Facilities",
+        caption: "Wholesome South Indian meals, prasadam traditions, and attentive pilgrim hospitality.",
+        imageUrl: "https://images.pexels.com/photos/3094041/pexels-photo-3094041.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "Ceramic dining ware and hospitality shelves"
+      },
+      {
+        id: "gal-6",
+        title: "Lounge & Relaxation Area",
+        category: "Dining & Facilities",
+        caption: "Calm seating area for families and travelers resting between temple visits.",
+        imageUrl: "https://images.pexels.com/photos/2373201/pexels-photo-2373201.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        imageAlt: "Lounge chairs for quiet rest"
+      }
+    ];
+
+    const NEARBY_INFO_CARDS = [
+      {
+        title: "Proximity to Sri Raghavendra Swamy Mutt",
+        desc: "Pilgrims often prioritize staying within an easy, comfortable distance of the Mutt complex so early-morning routines and midday breaks remain stress-free."
+      },
+      {
+        title: "Informational Guide to Nearby Hotels",
+        desc: "Karnataka State Guest House shares general informational details about nearby hotels, guest houses, and lodging facilities around Sri Raghavendra Swamy Mutt without acting as a booking agent."
+      },
+      {
+        title: "Direct Verification Recommended",
+        desc: "Because room availability, tariffs, and property policies change over time, visitors should always confirm bookings, rates, and availability directly with the chosen property."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & ROUTING (NO '#' HASH URLS)
+     * =========================================================================
+     */
+    const VALID_ROUTES = ["/", "/gallery", "/rooms", "/amenities", "/location"];
+
+    const state = {
+      currentPath: normalizePath(window.location.pathname),
+      slideIndex: 0,
+      isSliderPaused: false,
+      galleryFilter: "All",
+      galleryItems: [...INITIAL_GALLERY_ITEMS],
+      mobileMenuOpen: false
+    };
+
+    let slideTimer = null;
+
+    function normalizePath(rawPath) {
+      if (!rawPath) return "/";
+      // Strip accidental hash if someone pasted a link, and normalize trailing slashes
+      const withoutHash = rawPath.split("#")[0] || "/";
+      const cleaned = withoutHash.length > 1 && withoutHash.endsWith("/")
+        ? withoutHash.slice(0, -1)
+        : withoutHash;
+      return VALID_ROUTES.includes(cleaned) ? cleaned : "/";
+    }
+
+    function getPageTitle(path) {
+      const titles = {
+        "/": "Karnataka State Guest House — A Stay Built for the Mutt's Pilgrims",
+        "/gallery": "Gallery — Karnataka State Guest House",
+        "/rooms": "Rooms — Deluxe, AC Room & VIP Suite | Karnataka State Guest House",
+        "/amenities": "Amenities — Pilgrim Facilities | Karnataka State Guest House",
+        "/location": "Location & Contact — Karnataka State Guest House"
+      };
+      return titles[path] || titles["/"];
+    }
+
+    /**
+     * Navigates dynamically using pushState without using '#' hash symbols.
+     * Gracefully falls back to state + title update if a sandboxed iframe blocks
+     * cross-origin or root-path pushState mutations.
+     */
+    function navigateTo(targetPath, { scrollTop = true } = {}) {
+      const nextPath = normalizePath(targetPath);
+      state.currentPath = nextPath;
+      state.mobileMenuOpen = false;
+      document.title = getPageTitle(nextPath);
+
+      try {
+        // Ensure no '#' is ever added to URL
+        const cleanUrl = nextPath.startsWith("/") ? nextPath : "/" + nextPath;
+        if (window.location.pathname !== cleanUrl) {
+          window.history.pushState({ path: cleanUrl }, "", cleanUrl);
+        }
+      } catch (err) {
+        // Fallback in restricted sandbox environments: keep state & title updated cleanly
+        console.warn("History pushState fallback active:", err.message);
+      }
+
+      renderApp();
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // Listen to browser back/forward buttons
+    window.addEventListener("popstate", (event) => {
+      const pathFromState = event.state && event.state.path
+        ? event.state.path
+        : window.location.pathname;
+      state.currentPath = normalizePath(pathFromState);
+      state.mobileMenuOpen = false;
+      document.title = getPageTitle(state.currentPath);
+      renderApp();
+    });
+
+    /**
+     * =========================================================================
+     * TOAST & CLIPBOARD HELPERS (NO alert() OR confirm())
+     * =========================================================================
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById("toast-banner");
+      const msgEl = document.getElementById("toast-message");
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 3600);
+    }
+
+    function copyTextToClipboard(text, successLabel) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successLabel),
+            () => fallbackCopy(text, successLabel)
+          );
+        } else {
+          fallbackCopy(text, successLabel);
+        }
+      } catch (e) {
+        fallbackCopy(text, successLabel);
+      }
+    }
+
+    function fallbackCopy(text, successLabel) {
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "absolute";
+        tempInput.style.left = "-9999px";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast(successLabel);
+      } catch (err) {
+        showToast("Unable to copy automatically. Please copy manually: " + text);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ICON RENDERER
+     * =========================================================================
+     */
+    function renderIcon(name, classes = "w-5 h-5") {
+      const icons = {
+        wifi: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.043a5.25 5.25 0 017.424 0M5.106 11.861c3.808-3.807 9.98-3.807 13.788 0M1.924 8.679c5.565-5.565 14.587-5.565 20.152 0M12 18.75h.008v.008H12v-.008z" /></svg>`,
+        parking: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-8.25" /></svg>`,
+        restaurant: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.871c1.355 0 2.697.056 4.024.166C17.155 8.51 18 9.473 18 10.608v2.513M15 8.25v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0L3 16.5m15-3.379a48.474 48.474 0 00-6-.371c-2.032 0-4.034.126-6 .371m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.169c0 .621-.504 1.125-1.125 1.125H4.125A1.125 1.125 0 013 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 016 13.12M12.225 3.6c.426.357.775.814.775 1.375 0 .56-.349 1.018-.775 1.375" /></svg>`,
+        clock: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        shield: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>`,
+        sparkles: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" /></svg>`,
+        compass: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" /></svg>`,
+        heart: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>`,
+        check: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`,
+        pin: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>`,
+        chevronLeft: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>`,
+        chevronRight: `<svg class="${classes}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>`
+      };
+      return icons[name] || "";
+    }
+
+    /**
+     * =========================================================================
+     * SHARED UI COMPONENTS (HEADER & FOOTER)
+     * =========================================================================
+     */
+    function renderHeader() {
+      const navLinks = [
+        { label: "Home", path: "/" },
+        { label: "Gallery", path: "/gallery" },
+        { label: "Rooms", path: "/rooms" },
+        { label: "Amenities", path: "/amenities" },
+        { label: "Location", path: "/location" }
+      ];
+
+      return `
+        <header class="sticky top-0 z-40 bg-sandstone-50/95 backdrop-blur-md border-b border-sandstone-200">
+          <!-- Top Subtle Info Strip -->
+          <div class="bg-temple-950 text-sandstone-100 text-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sandstone-200">
+                <span class="font-semibold text-brass-400">Informational Platform:</span> Nearby hotels &amp; pilgrim stay details near Sri Raghavendra Swamy Mutt — No bookings or reservations
+              </p>
+              <div class="flex items-center gap-4">
+                <span class="text-sandstone-300">Owner: <strong class="text-white font-medium">${OWNER_NAME}</strong></span>
+                <span class="hidden sm:inline text-sandstone-300">${PHONE_DISPLAY}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Navigation Bar -->
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-18 py-3 gap-4">
+              <!-- Brand Name -->
+              <button
+                type="button"
+                data-nav="/"
+                class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none"
+              >
+                <div class="w-10 h-10 rounded-xl bg-temple-900 text-brass-400 flex items-center justify-center font-editorial font-bold text-lg shadow-sm group-hover:bg-temple-800 transition shrink-0">
+                  KS
+                </div>
+                <div>
+                  <span class="block font-editorial text-lg sm:text-xl font-bold text-temple-950 leading-tight group-hover:text-temple-800 transition">
+                    Karnataka State Guest House
+                  </span>
+                  <span class="block text-[11px] font-medium text-slateink-700 tracking-wide">
+                    Informational Guide Near Sri Raghavendra Swamy Mutt
+                  </span>
+                </div>
+              </button>
+
+              <!-- Desktop Navigation Menu -->
+              <nav class="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+                ${navLinks.map((item) => {
+                  const isActive = state.currentPath === item.path;
+                  return `
+                    <button
+                      type="button"
+                      data-nav="${item.path}"
+                      class="px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                        isActive
+                          ? "bg-temple-900 text-sandstone-50 shadow-xs"
+                          : "text-slateink-800 hover:bg-sandstone-200/70 hover:text-temple-950"
+                      }"
+                    >
+                      ${item.label}
+                    </button>
+                  `;
+                }).join("")}
+              </nav>
+
+              <!-- Desktop Informational Badge -->
+              <div class="hidden md:flex items-center">
+                <span class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-sandstone-100 border border-sandstone-200 text-temple-950">
+                  Informational Only
+                </span>
+              </div>
+
+              <!-- Mobile Menu Toggle -->
+              <button
+                id="mobile-menu-btn"
+                type="button"
+                class="lg:hidden p-2.5 rounded-xl border border-sandstone-200 bg-sandstone-100 text-temple-950 hover:bg-sandstone-200 transition cursor-pointer"
+                aria-label="Toggle navigation menu"
+                aria-expanded="${state.mobileMenuOpen}"
+              >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  ${
+                    state.mobileMenuOpen
+                      ? '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />'
+                      : '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />'
+                  }
+                </svg>
+              </button>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            ${
+              state.mobileMenuOpen
+                ? `
+                  <div class="lg:hidden pb-4 pt-2 border-t border-sandstone-200 space-y-2 page-enter">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      ${navLinks.map((item) => {
+                        const isActive = state.currentPath === item.path;
+                        return `
+                          <button
+                            type="button"
+                            data-nav="${item.path}"
+                            class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                              isActive
+                                ? "bg-temple-900 text-sandstone-50"
+                                : "bg-sandstone-100 text-slateink-800 hover:bg-sandstone-200"
+                            }"
+                          >
+                            ${item.label}
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                    <p class="pt-1 px-1 text-xs text-slateink-700">
+                      Informational platform only — no bookings, reservations, or inquiries handled here.
+                    </p>
+                  </div>
+                `
+                : ""
+            }
+          </div>
+        </header>
+      `;
+    }
+
+    function renderFooter() {
+      return `
+        <footer class="bg-temple-950 text-sandstone-100 border-t border-brass-500/25 mt-auto">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-sandstone-100/15">
+              <!-- Brand & Owner -->
+              <div class="lg:col-span-2 space-y-4">
+                <div>
+                  <span class="inline-block text-xs font-semibold uppercase tracking-widest text-brass-400 mb-1">
+                    Karnataka State Guest House
+                  </span>
+                  <h2 class="font-editorial text-2xl font-bold text-white">
+                    A stay built for the Mutt's pilgrims
+                  </h2>
+                </div>
+                <p class="text-sm text-sandstone-200 leading-relaxed max-w-xl">
+                  A quiet stay, close to Sri Raghavendra Swamy Mutt. Clean rooms, essential pilgrim amenities, and helpful general information for visitors exploring accommodation options near Mantralayam.
+                </p>
+                <p class="text-xs font-medium text-brass-400">
+                  Strictly informational — we do not provide bookings, reservations, inquiries, or payments.
+                </p>
+              </div>
+
+              <!-- Quick Navigation -->
+              <div>
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-brass-400 mb-4">
+                  Pages
+                </h3>
+                <ul class="space-y-2.5 text-sm">
+                  <li><button type="button" data-nav="/" class="text-sandstone-200 hover:text-brass-400 transition cursor-pointer">Home</button></li>
+                  <li><button type="button" data-nav="/gallery" class="text-sandstone-200 hover:text-brass-400 transition cursor-pointer">Gallery</button></li>
+                  <li><button type="button" data-nav="/rooms" class="text-sandstone-200 hover:text-brass-400 transition cursor-pointer">Rooms</button></li>
+                  <li><button type="button" data-nav="/amenities" class="text-sandstone-200 hover:text-brass-400 transition cursor-pointer">Amenities</button></li>
+                  <li><button type="button" data-nav="/location" class="text-sandstone-200 hover:text-brass-400 transition cursor-pointer">Location</button></li>
+                </ul>
+              </div>
+
+              <!-- Owner & Address Details -->
+              <div>
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-brass-400 mb-4">
+                  Information &amp; Address
+                </h3>
+                <div class="space-y-3 text-sm text-sandstone-200">
+                  <div>
+                    <span class="block text-xs uppercase tracking-wider text-sandstone-300/80">Owner</span>
+                    <span class="font-semibold text-white">${OWNER_NAME}</span>
+                  </div>
+                  <div>
+                    <span class="block text-xs uppercase tracking-wider text-sandstone-300/80">Address</span>
+                    <span class="leading-relaxed block">${ADDRESS_TEXT}</span>
+                  </div>
+                  <div>
+                    <span class="block text-xs uppercase tracking-wider text-sandstone-300/80">Listed Number</span>
+                    <span class="font-semibold text-sandstone-100">${PHONE_DISPLAY}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mandatory Informational Disclaimer Paragraph -->
+            <div class="pt-8">
+              <div class="rounded-2xl bg-temple-900/80 border border-sandstone-100/15 p-5 sm:p-6">
+                <p class="text-xs sm:text-sm text-sandstone-200 leading-relaxed">
+                  ${DISCLAIMER_TEXT}
+                </p>
+              </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-sandstone-300">
+              <p>&copy; ${new Date().getFullYear()} Karnataka State Guest House. Owner: ${OWNER_NAME}.</p>
+              <p>Dynamic path navigation active without hash URLs.</p>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * PAGE VIEWS
+     * =========================================================================
+     */
+
+    function renderHeroSection() {
+      const currentSlide = HERO_SLIDES[state.slideIndex] || HERO_SLIDES[0];
+
+      return `
+        <section
+          id="hero-slider-section"
+          aria-label="Featured Pilgrim Stay Slider"
+          class="relative bg-temple-950 text-sandstone-50 overflow-hidden"
+        >
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              <!-- Left Copy Column -->
+              <div class="lg:col-span-6 space-y-5 z-10">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brass-500/15 border border-brass-400/35 text-brass-400 text-xs font-semibold tracking-wide">
+                  <span>${currentSlide.tag}</span>
+                </div>
+
+                <h1 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.15]">
+                  A stay built for the Mutt's pilgrims
+                </h1>
+
+                <p class="font-editorial italic text-xl sm:text-2xl text-brass-400">
+                  A quiet stay, close to Sri Raghavendra Swamy Mutt
+                </p>
+
+                <p class="text-sm sm:text-base text-sandstone-200 leading-relaxed max-w-xl">
+                  Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.
+                </p>
+
+                <!-- Page Navigation & Slide Controls -->
+                <div class="pt-1 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    data-nav="/rooms"
+                    class="px-5 py-3 rounded-xl bg-brass-500 hover:bg-brass-600 text-temple-950 text-sm font-semibold shadow-soft transition cursor-pointer"
+                  >
+                    Explore Rooms Information
+                  </button>
+                  <button
+                    type="button"
+                    data-nav="/amenities"
+                    class="px-5 py-3 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/20 text-sandstone-100 text-sm font-semibold transition cursor-pointer"
+                  >
+                    View Pilgrim Amenities
+                  </button>
+                </div>
+
+                <!-- Slide Controls & Indicators -->
+                <div class="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-sandstone-100/15">
+                  <div class="flex items-center gap-2">
+                    <button
+                      id="slide-prev-btn"
+                      type="button"
+                      class="p-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/15 text-sandstone-100 transition cursor-pointer"
+                      aria-label="Previous slide"
+                    >
+                      ${renderIcon("chevronLeft", "w-4 h-4")}
+                    </button>
+                    <button
+                      id="slide-next-btn"
+                      type="button"
+                      class="p-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/15 text-sandstone-100 transition cursor-pointer"
+                      aria-label="Next slide"
+                    >
+                      ${renderIcon("chevronRight", "w-4 h-4")}
+                    </button>
+                    <button
+                      id="slide-toggle-btn"
+                      type="button"
+                      class="px-3 py-2 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/15 text-xs font-semibold text-sandstone-200 transition cursor-pointer"
+                    >
+                      ${state.isSliderPaused ? "Resume Auto Slide" : "Pause Auto Slide"}
+                    </button>
+                  </div>
+
+                  <!-- Dots -->
+                  <div class="flex items-center gap-2" role="tablist" aria-label="Hero slide selector">
+                    ${HERO_SLIDES.map((s, idx) => {
+                      const active = idx === state.slideIndex;
+                      return `
+                        <button
+                          type="button"
+                          data-slide-idx="${idx}"
+                          aria-label="Go to slide ${idx + 1}: ${s.title}"
+                          aria-selected="${active}"
+                          class="h-2.5 rounded-full transition-all cursor-pointer ${
+                            active ? "w-8 bg-brass-400" : "w-2.5 bg-sandstone-100/35 hover:bg-sandstone-100/60"
+                          }"
+                        ></button>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Auto-Sliding Visual Card -->
+              <div class="lg:col-span-6">
+                <div class="rounded-2xl bg-temple-900/90 border border-brass-400/25 shadow-2xl overflow-hidden">
+                  <div class="aspect-[16/10] w-full overflow-hidden bg-temple-950">
+                    ${renderRealPhoto({
+                      src: currentSlide.imageUrl,
+                      alt: currentSlide.imageAlt,
+                      fallbackText: currentSlide.title
+                    })}
+                  </div>
+                  <div class="p-5 sm:p-6 bg-temple-900 border-t border-sandstone-100/10">
+                    <div class="flex items-start justify-between gap-4">
+                      <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-brass-400">
+                          Slide ${state.slideIndex + 1} of ${HERO_SLIDES.length} • ${currentSlide.subtitle}
+                        </p>
+                        <p class="mt-1.5 text-sm text-sandstone-200 leading-relaxed">
+                          ${currentSlide.caption}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderHomePage() {
+      return `
+        <div class="page-enter">
+          <!-- 1. Auto-Sliding Hero Section -->
+          ${renderHeroSection()}
+
+          <!-- 2. Quick Pilgrim Highlights Strip -->
+          <section class="bg-sandstone-100 border-b border-sandstone-200 py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="rounded-xl bg-sandstone-50 border border-sandstone-200 p-4 flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-temple-900 text-brass-400 shrink-0">
+                    ${renderIcon("pin", "w-5 h-5")}
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-temple-950">Near Sri Raghavendra Swamy Mutt</h2>
+                    <p class="text-xs text-slateink-700 mt-0.5 leading-relaxed">Calm stay suited for morning and evening darshan walks.</p>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-sandstone-50 border border-sandstone-200 p-4 flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-temple-900 text-brass-400 shrink-0">
+                    ${renderIcon("restaurant", "w-5 h-5")}
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-temple-950">South Indian Meals &amp; Prasadam</h2>
+                    <p class="text-xs text-slateink-700 mt-0.5 leading-relaxed">Familiar, comforting food tailored to pilgrim schedules.</p>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-sandstone-50 border border-sandstone-200 p-4 flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-temple-900 text-brass-400 shrink-0">
+                    ${renderIcon("heart", "w-5 h-5")}
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-temple-950">Elder &amp; Family Attentiveness</h2>
+                    <p class="text-xs text-slateink-700 mt-0.5 leading-relaxed">Extra care for elderly and disabled guests plus 24/7 desk support.</p>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-sandstone-50 border border-sandstone-200 p-4 flex items-start gap-3">
+                  <div class="p-2 rounded-lg bg-temple-900 text-brass-400 shrink-0">
+                    ${renderIcon("compass", "w-5 h-5")}
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-temple-950">Nearby Lodging Information</h2>
+                    <p class="text-xs text-slateink-700 mt-0.5 leading-relaxed">Informational details on nearby stays; direct booking with properties.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Rooms for Every Kind of Visit -->
+          <section class="py-16 sm:py-20 bg-sandstone-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="max-w-2xl">
+                  <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Accommodation Options</span>
+                  <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-bold text-temple-950">
+                    Rooms for every kind of visit
+                  </h2>
+                  <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                    From a simple overnight halt to a longer stay with family — pick what fits your trip.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-nav="/rooms"
+                  class="self-start md:self-auto px-5 py-3 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-sm font-semibold transition cursor-pointer"
+                >
+                  Explore All Rooms &rarr;
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                ${ROOMS_DATA.map((room) => `
+                  <article class="rounded-2xl bg-white border ${room.popular ? "border-brass-500 ring-2 ring-brass-400/30" : "border-sandstone-200"} shadow-card overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div class="relative aspect-[16/10] bg-temple-950 overflow-hidden">
+                        ${renderRealPhoto({
+                          src: room.imageUrl,
+                          alt: room.imageAlt,
+                          fallbackText: room.name
+                        })}
+                        ${
+                          room.popular
+                            ? `<span class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-brass-500 text-temple-950 text-xs font-bold shadow">Popular</span>`
+                            : ""
+                        }
+                      </div>
+                      <div class="p-6">
+                        <div class="flex items-center justify-between gap-2">
+                          <h3 class="font-editorial text-2xl font-bold text-temple-950">${room.name}</h3>
+                        </div>
+                        <p class="mt-2 text-sm text-slateink-700 leading-relaxed">
+                          ${room.summary}
+                        </p>
+                        <ul class="mt-5 space-y-2.5 border-t border-sandstone-100 pt-4">
+                          ${room.features.map((feat) => `
+                            <li class="flex items-center gap-2.5 text-sm font-medium text-slateink-800">
+                              <span class="w-5 h-5 rounded-full bg-sandstone-100 text-temple-900 flex items-center justify-center shrink-0">
+                                ${renderIcon("check", "w-3.5 h-3.5")}
+                              </span>
+                              <span>${feat}</span>
+                            </li>
+                          `).join("")}
+                        </ul>
+                      </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-2 flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        data-nav="/rooms"
+                        class="text-sm font-semibold text-temple-900 hover:text-brass-600 transition cursor-pointer"
+                      >
+                        View room details &rarr;
+                      </button>
+                      <span class="text-xs font-medium text-slateink-700">
+                        Informational overview
+                      </span>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. What's Included / Everything a Pilgrim Stay Needs (All 8 Amenities) -->
+          <section class="py-16 sm:py-20 bg-sandstone-100 border-y border-sandstone-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="max-w-2xl">
+                  <span class="text-xs font-bold uppercase tracking-widest text-brass-600">What's Included</span>
+                  <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-bold text-temple-950">
+                    Everything a pilgrim stay needs
+                  </h2>
+                  <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                    Thoughtful essentials designed around temple timings, family comfort, peaceful rest, and attentive support.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-nav="/amenities"
+                  class="self-start md:self-auto px-5 py-3 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-sm font-semibold transition cursor-pointer"
+                >
+                  All 8 Amenities &rarr;
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                ${AMENITIES_DATA.map((item) => `
+                  <div class="rounded-2xl bg-sandstone-50 border border-sandstone-200 p-6 shadow-xs hover:shadow-card transition flex flex-col justify-between">
+                    <div>
+                      <div class="w-11 h-11 rounded-xl bg-temple-900 text-brass-400 flex items-center justify-center mb-4">
+                        ${renderIcon(item.icon, "w-5 h-5")}
+                      </div>
+                      <h3 class="text-lg font-bold text-temple-950">${item.title}</h3>
+                      <p class="mt-1.5 text-sm text-slateink-700 leading-relaxed">${item.shortDesc}</p>
+                    </div>
+                    <span class="mt-4 inline-block text-[11px] font-semibold uppercase tracking-wider text-brass-600">
+                      ${item.badge}
+                    </span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Pilgrim Stay & Nearby Accommodation Information -->
+          <section class="py-16 sm:py-20 bg-sandstone-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="max-w-3xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Pilgrim Information &amp; Nearby Stays</span>
+                <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-bold text-temple-950">
+                  Planning a visit near Sri Raghavendra Swamy Mutt
+                </h2>
+                <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                  Whether you are traveling with senior relatives, planning an early-morning darshan, or comparing lodging options near Sri Raghavendra Swamy Mutt, clear information helps make your trip smoother.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                ${NEARBY_INFO_CARDS.map((card, idx) => `
+                  <div class="rounded-2xl bg-white border border-sandstone-200 p-6 shadow-card">
+                    <span class="inline-flex w-8 h-8 rounded-lg bg-sandstone-100 text-temple-900 font-bold text-sm items-center justify-center mb-4">
+                      0${idx + 1}
+                    </span>
+                    <h3 class="text-lg font-bold text-temple-950">${card.title}</h3>
+                    <p class="mt-2 text-sm text-slateink-700 leading-relaxed">${card.desc}</p>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="mt-8 rounded-2xl bg-sandstone-100 border border-sandstone-200 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <p class="text-xs sm:text-sm text-slateink-800 leading-relaxed max-w-4xl">
+                  <strong class="text-temple-950">Important Note:</strong> Karnataka State Guest House provides informational guidance about nearby hotels and accommodation options near Sri Raghavendra Swamy Mutt and does not process hotel bookings or payments. Please verify availability and rates directly with the respective property.
+                </p>
+                <button
+                  type="button"
+                  data-nav="/location"
+                  class="shrink-0 px-4 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  View Location &amp; Contact
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. Gallery Preview Strip -->
+          <section class="py-16 sm:py-20 bg-sandstone-100 border-t border-sandstone-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Visual Tour</span>
+                  <h2 class="mt-1.5 font-editorial text-3xl sm:text-4xl font-bold text-temple-950">
+                    Inside the pilgrim experience
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  data-nav="/gallery"
+                  class="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-sm font-semibold transition cursor-pointer"
+                >
+                  Open Full Gallery &rarr;
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${state.galleryItems.slice(0, 3).map((item) => `
+                  <button
+                    type="button"
+                    data-lightbox-id="${item.id}"
+                    class="group text-left rounded-2xl bg-white border border-sandstone-200 overflow-hidden shadow-card hover:shadow-soft transition cursor-pointer"
+                  >
+                    <div class="aspect-[16/10] bg-temple-950 overflow-hidden">
+                      ${renderRealPhoto({
+                        src: item.imageUrl,
+                        alt: item.imageAlt,
+                        fallbackText: item.title
+                      })}
+                    </div>
+                    <div class="p-4">
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-brass-600">${item.category}</span>
+                      <h3 class="mt-1 font-bold text-temple-950 group-hover:text-temple-800 transition">${item.title}</h3>
+                    </div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. Owner & Address Summary Block -->
+          <section class="py-16 sm:py-20 bg-sandstone-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="rounded-3xl bg-temple-950 text-sandstone-50 p-7 sm:p-10 lg:p-12 shadow-xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div class="lg:col-span-7 space-y-4">
+                    <span class="inline-block text-xs font-bold uppercase tracking-widest text-brass-400">
+                      Informational Details &amp; Address
+                    </span>
+                    <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-white">
+                      Karnataka State Guest House
+                    </h2>
+                    <p class="text-sm sm:text-base text-sandstone-200 leading-relaxed">
+                      General informational reference for pilgrims exploring rooms, amenities, and nearby accommodation options around Sri Raghavendra Swamy Mutt. This website does not provide bookings, reservations, or inquiries.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                      <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4">
+                        <span class="block text-xs uppercase tracking-wider text-brass-400">Owner</span>
+                        <span class="mt-1 block text-base font-semibold text-white">${OWNER_NAME}</span>
+                      </div>
+                      <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4 sm:col-span-2">
+                        <span class="block text-xs uppercase tracking-wider text-brass-400">Address</span>
+                        <span class="mt-1 block text-sm font-medium text-sandstone-100 leading-snug">${ADDRESS_TEXT}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="lg:col-span-5 space-y-4 lg:border-l lg:border-sandstone-100/15 lg:pl-8">
+                    <p class="text-sm font-medium text-sandstone-200">
+                      Reference information &amp; location view:
+                    </p>
+                    <div class="rounded-2xl bg-temple-900 border border-sandstone-100/15 p-4 text-sm">
+                      <span class="block text-xs uppercase tracking-wider text-brass-400">Listed Contact Number</span>
+                      <span class="mt-1 block font-semibold text-white">${PHONE_DISPLAY}</span>
+                    </div>
+                    <div class="pt-1 flex flex-wrap gap-3">
+                      <button
+                        id="copy-address-home-btn"
+                        type="button"
+                        class="px-4 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 border border-sandstone-100/20 text-xs font-semibold text-sandstone-100 transition cursor-pointer"
+                      >
+                        Copy Address
+                      </button>
+                      <button
+                        type="button"
+                        data-nav="/location"
+                        class="px-4 py-2.5 rounded-xl bg-brass-500 hover:bg-brass-600 text-temple-950 text-xs font-semibold transition cursor-pointer"
+                      >
+                        Full Location Page &rarr;
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderGalleryPage() {
+      const categories = ["All", "Rooms", "Dining & Facilities", "Surroundings"];
+      const uploadCategories = ["Rooms", "Dining & Facilities", "Surroundings"];
+      const filtered = state.galleryFilter === "All"
+        ? state.galleryItems
+        : state.galleryItems.filter((item) => item.category === state.galleryFilter);
+
+      return `
+        <div class="page-enter py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Page Header -->
+            <div class="max-w-3xl mb-10">
+              <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Gallery Page</span>
+              <h1 class="mt-2 font-editorial text-3xl sm:text-5xl font-bold text-temple-950">
+                Rooms, surroundings &amp; pilgrim moments
+              </h1>
+              <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                Browse real photographs of rooms, dining areas, and surroundings near Sri Raghavendra Swamy Mutt, or upload your own real local photos below.
+              </p>
+            </div>
+
+            <!-- Local Photo Upload Box -->
+            <div class="rounded-2xl bg-sandstone-100 border border-sandstone-200 p-5 sm:p-6 mb-8">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <h2 class="text-base font-bold text-temple-950">Add Real Local Photos</h2>
+                  <p class="text-xs sm:text-sm text-slateink-700 mt-0.5">
+                    Select one or more photos from your device to add them directly to this gallery session.
+                  </p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <select
+                    id="upload-category-select"
+                    aria-label="Photo category"
+                    class="px-3.5 py-2.5 rounded-xl bg-white border border-sandstone-300 text-sm font-medium text-temple-950"
+                  >
+                    ${uploadCategories.map((c) => `<option value="${c}">${c}</option>`).join("")}
+                  </select>
+                  <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-sm font-semibold transition cursor-pointer">
+                    <span>Choose Local Photo(s)</span>
+                    <input
+                      id="local-photo-input"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      class="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-2 mb-8">
+              ${categories.map((cat) => {
+                const active = state.galleryFilter === cat;
+                return `
+                  <button
+                    type="button"
+                    data-gallery-filter="${cat}"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                      active
+                        ? "bg-temple-900 text-sandstone-50 shadow-xs"
+                        : "bg-sandstone-100 text-slateink-800 hover:bg-sandstone-200 border border-sandstone-200"
+                    }"
+                  >
+                    ${cat}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Gallery Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              ${filtered.map((item) => `
+                <article class="rounded-2xl bg-white border border-sandstone-200 overflow-hidden shadow-card flex flex-col justify-between">
+                  <div>
+                    <button
+                      type="button"
+                      data-lightbox-id="${item.id}"
+                      class="block w-full aspect-[16/10] bg-temple-950 overflow-hidden cursor-pointer focus:outline-none"
+                      aria-label="Preview ${item.title}"
+                    >
+                      ${renderRealPhoto({
+                        src: item.imageUrl,
+                        alt: item.imageAlt,
+                        fallbackText: item.title
+                      })}
+                    </button>
+                    <div class="p-5">
+                      <span class="text-xs font-semibold uppercase tracking-wider text-brass-600">${item.category}</span>
+                      <h2 class="mt-1 font-editorial text-xl font-bold text-temple-950">${item.title}</h2>
+                      <p class="mt-2 text-sm text-slateink-700 leading-relaxed">${item.caption}</p>
+                    </div>
+                  </div>
+                  <div class="px-5 pb-5">
+                    <button
+                      type="button"
+                      data-lightbox-id="${item.id}"
+                      class="text-xs font-semibold text-temple-900 hover:text-brass-600 underline underline-offset-4 transition cursor-pointer"
+                    >
+                      Open Lightbox Preview
+                    </button>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoomsPage() {
+      return `
+        <div class="page-enter py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+              <div class="max-w-3xl">
+                <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Rooms Page</span>
+                <h1 class="mt-2 font-editorial text-3xl sm:text-5xl font-bold text-temple-950">
+                  Rooms for every kind of visit
+                </h1>
+                <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                  From a simple overnight halt to a longer stay with family — pick what fits your trip. Informational descriptions shown below.
+                </p>
+              </div>
+              <span class="self-start lg:self-auto inline-flex items-center px-4 py-2 rounded-xl bg-sandstone-100 border border-sandstone-200 text-xs font-semibold text-temple-950">
+                Informational Only — No Booking Service
+              </span>
+            </div>
+
+            <!-- Detailed Room Cards -->
+            <div class="space-y-8">
+              ${ROOMS_DATA.map((room, idx) => `
+                <article class="rounded-3xl bg-white border ${room.popular ? "border-brass-500 ring-2 ring-brass-400/25" : "border-sandstone-200"} shadow-card overflow-hidden">
+                  <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-5 relative min-h-[240px] bg-temple-950">
+                      ${renderRealPhoto({
+                        src: room.imageUrl,
+                        alt: room.imageAlt,
+                        fallbackText: room.name
+                      })}
+                      ${
+                        room.popular
+                          ? `<span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-brass-500 text-temple-950 text-xs font-bold shadow">Popular</span>`
+                          : `<span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-temple-950/80 text-sandstone-100 text-xs font-semibold">Option 0${idx + 1}</span>`
+                      }
+                    </div>
+                    <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-3">
+                          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-temple-950">${room.name}</h2>
+                          ${room.popular ? `<span class="px-2.5 py-0.5 rounded-md bg-brass-400/20 text-brass-600 text-xs font-bold uppercase tracking-wider">Popular</span>` : ""}
+                        </div>
+                        <p class="mt-2 text-base font-medium text-temple-900">${room.summary}</p>
+                        <p class="mt-3 text-sm text-slateink-700 leading-relaxed">${room.description}</p>
+
+                        <!-- Included Features -->
+                        <div class="mt-5">
+                          <h3 class="text-xs font-bold uppercase tracking-wider text-slateink-700 mb-2.5">Included Features</h3>
+                          <div class="flex flex-wrap gap-2.5">
+                            ${room.features.map((feat) => `
+                              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sandstone-100 text-temple-950 text-xs sm:text-sm font-semibold border border-sandstone-200">
+                                ${renderIcon("check", "w-4 h-4 text-brass-600")}
+                                <span>${feat}</span>
+                              </span>
+                            `).join("")}
+                          </div>
+                        </div>
+
+                        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-sandstone-100 text-xs sm:text-sm">
+                          <div>
+                            <span class="font-bold text-temple-950 block">Suited For:</span>
+                            <span class="text-slateink-700">${room.idealFor}</span>
+                          </div>
+                          <div>
+                            <span class="font-bold text-temple-950 block">Stay Notes:</span>
+                            <span class="text-slateink-700">${room.stayNotes}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-sandstone-100">
+                        <span class="text-xs font-medium text-slateink-700">
+                          General room information for pilgrims visiting near Sri Raghavendra Swamy Mutt.
+                        </span>
+                        <button
+                          type="button"
+                          data-nav="/amenities"
+                          class="text-xs font-semibold text-temple-900 hover:text-brass-600 transition cursor-pointer"
+                        >
+                          See included amenities &rarr;
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+
+            <!-- Informational Reminder -->
+            <div class="mt-10 rounded-2xl bg-sandstone-100 border border-sandstone-200 p-5 text-xs sm:text-sm text-slateink-800 leading-relaxed">
+              <strong class="text-temple-950">Information Note:</strong> Room details above are shared strictly for general pilgrim information. Karnataka State Guest House does not provide bookings, reservations, inquiries, or payments.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAmenitiesPage() {
+      return `
+        <div class="page-enter py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-12">
+              <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Amenities Page</span>
+              <h1 class="mt-2 font-editorial text-3xl sm:text-5xl font-bold text-temple-950">
+                Everything a pilgrim stay needs
+              </h1>
+              <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                From Free Wi-Fi and secure Parking to South Indian meals, 24/7 Service, Security, Housekeeping, Tour Guidance, and Special Care — every facility supports a calm trip.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${AMENITIES_DATA.map((item, idx) => `
+                <article class="rounded-2xl bg-white border border-sandstone-200 p-6 sm:p-7 shadow-card flex items-start gap-4">
+                  <div class="w-12 h-12 rounded-2xl bg-temple-900 text-brass-400 flex items-center justify-center shrink-0 mt-0.5">
+                    ${renderIcon(item.icon, "w-6 h-6")}
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-xs font-bold text-brass-600">0${idx + 1}</span>
+                      <h2 class="text-xl font-bold text-temple-950">${item.title}</h2>
+                    </div>
+                    <p class="text-sm font-semibold text-temple-900">${item.shortDesc}</p>
+                    <p class="text-sm text-slateink-700 leading-relaxed pt-1">${item.detail}</p>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+
+            <div class="mt-12 rounded-3xl bg-sandstone-100 border border-sandstone-200 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div>
+                <h2 class="font-editorial text-2xl font-bold text-temple-950">
+                  Informational overview of pilgrim stay facilities
+                </h2>
+                <p class="mt-1.5 text-sm text-slateink-700 max-w-2xl">
+                  Karnataka State Guest House shares general details for pilgrims visiting near Sri Raghavendra Swamy Mutt without handling bookings, reservations, or inquiries.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-nav="/location"
+                class="self-start lg:self-auto px-5 py-3 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-sm font-semibold transition cursor-pointer"
+              >
+                View Location Details &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLocationPage() {
+      return `
+        <div class="page-enter py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-12">
+              <span class="text-xs font-bold uppercase tracking-widest text-brass-600">Location Page</span>
+              <h1 class="mt-2 font-editorial text-3xl sm:text-5xl font-bold text-temple-950">
+                Location, Owner &amp; Pilgrim Context
+              </h1>
+              <p class="mt-3 text-base text-slateink-700 leading-relaxed">
+                View owner details, address information, and informational guidance for travelers visiting near Sri Raghavendra Swamy Mutt.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <!-- Contact & Address Card -->
+              <div class="lg:col-span-6 rounded-3xl bg-white border border-sandstone-200 p-6 sm:p-8 shadow-card space-y-6">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-brass-600">Registered Details</span>
+                  <h2 class="mt-1 font-editorial text-2xl font-bold text-temple-950">Karnataka State Guest House</h2>
+                </div>
+
+                <div class="space-y-4 divide-y divide-sandstone-100">
+                  <div class="pt-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slateink-700 block">Owner Name</span>
+                    <p class="mt-1 text-lg font-bold text-temple-950">${OWNER_NAME}</p>
+                  </div>
+
+                  <div class="pt-4">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slateink-700 block">Address</span>
+                    <p class="mt-1 text-base font-medium text-slateink-900 leading-relaxed">${ADDRESS_TEXT}</p>
+                  </div>
+
+                  <div class="pt-4">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slateink-700 block">Listed Reference Number</span>
+                    <p class="mt-1 text-base font-semibold text-temple-900">${PHONE_DISPLAY}</p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button
+                    id="copy-address-btn"
+                    type="button"
+                    class="px-4 py-2.5 rounded-xl bg-sandstone-100 hover:bg-sandstone-200 text-temple-950 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                  >
+                    Copy Address
+                  </button>
+                  <a
+                    href="${MAPS_SEARCH_URL}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-4 py-2.5 rounded-xl bg-temple-900 hover:bg-temple-800 text-sandstone-50 text-xs sm:text-sm font-semibold transition"
+                  >
+                    Open Map Reference &rarr;
+                  </a>
+                </div>
+              </div>
+
+              <!-- Pilgrimage & Nearby Accommodation Guide Card -->
+              <div class="lg:col-span-6 rounded-3xl bg-sandstone-100 border border-sandstone-200 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                  <span class="text-xs font-bold uppercase tracking-wider text-brass-600">Near Sri Raghavendra Swamy Mutt</span>
+                  <h2 class="font-editorial text-2xl font-bold text-temple-950">
+                    Information for Pilgrims Exploring Nearby Stays
+                  </h2>
+                  <p class="text-sm text-slateink-700 leading-relaxed">
+                    Pilgrims traveling to experience darshan and sevas at Sri Raghavendra Swamy Mutt often look for clear, honest information about nearby accommodation facilities, dining options, and practical travel tips.
+                  </p>
+                  <div class="space-y-3 pt-2">
+                    ${NEARBY_INFO_CARDS.map((info) => `
+                      <div class="rounded-2xl bg-white border border-sandstone-200 p-4">
+                        <h3 class="text-sm font-bold text-temple-950">${info.title}</h3>
+                        <p class="mt-1 text-xs sm:text-sm text-slateink-700 leading-relaxed">${info.desc}</p>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-temple-950 text-sandstone-100 p-4 text-xs leading-relaxed">
+                  <strong class="text-brass-400">Informational Platform Only:</strong> We do not provide bookings, reservations, inquiries, or payment processing. Please contact properties directly to verify bookings and rates.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * MAIN RENDER & EVENT WIRING
+     * =========================================================================
+     */
+    function renderCurrentView() {
+      switch (state.currentPath) {
+        case "/gallery":
+          return renderGalleryPage();
+        case "/rooms":
+          return renderRoomsPage();
+        case "/amenities":
+          return renderAmenitiesPage();
+        case "/location":
+          return renderLocationPage();
+        case "/":
+        default:
+          return renderHomePage();
+      }
+    }
+
+    function renderApp() {
+      const appEl = document.getElementById("app");
+      if (!appEl) return;
+
+      appEl.innerHTML = `
+        ${renderHeader()}
+        <main class="flex-1">
+          ${renderCurrentView()}
+        </main>
+        ${renderFooter()}
+      `;
+
+      bindDynamicEvents();
+      syncHeroAutoSlider();
+    }
+
+    function bindDynamicEvents() {
+      // Navigation buttons (clean path routing without '#')
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const target = btn.getAttribute("data-nav");
+          navigateTo(target);
+        });
+      });
+
+      // Mobile menu toggle
+      const mobileBtn = document.getElementById("mobile-menu-btn");
+      if (mobileBtn) {
+        mobileBtn.addEventListener("click", () => {
+          state.mobileMenuOpen = !state.mobileMenuOpen;
+          renderApp();
+        });
+      }
+
+      // Hero slider controls
+      const heroSection = document.getElementById("hero-slider-section");
+      if (heroSection) {
+        heroSection.addEventListener("mouseenter", () => {
+          state.isSliderPaused = true;
+          clearInterval(slideTimer);
+        });
+        heroSection.addEventListener("mouseleave", () => {
+          state.isSliderPaused = false;
+          syncHeroAutoSlider();
+        });
+      }
+
+      const prevBtn = document.getElementById("slide-prev-btn");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          state.slideIndex = (state.slideIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+          renderApp();
+        });
+      }
+
+      const nextBtn = document.getElementById("slide-next-btn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          state.slideIndex = (state.slideIndex + 1) % HERO_SLIDES.length;
+          renderApp();
+        });
+      }
+
+      const toggleBtn = document.getElementById("slide-toggle-btn");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          state.isSliderPaused = !state.isSliderPaused;
+          renderApp();
+        });
+      }
+
+      document.querySelectorAll("[data-slide-idx]").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const idx = Number(dot.getAttribute("data-slide-idx"));
+          if (!Number.isNaN(idx) && HERO_SLIDES[idx]) {
+            state.slideIndex = idx;
+            renderApp();
+          }
+        });
+      });
+
+      // Gallery category filters
+      document.querySelectorAll("[data-gallery-filter]").forEach((filterBtn) => {
+        filterBtn.addEventListener("click", () => {
+          state.galleryFilter = filterBtn.getAttribute("data-gallery-filter") || "All";
+          renderApp();
+        });
+      });
+
+      // Local photo upload handler
+      const localPhotoInput = document.getElementById("local-photo-input");
+      if (localPhotoInput) {
+        localPhotoInput.addEventListener("change", (event) => {
+          const files = Array.from(event.target.files || []);
+          if (!files.length) return;
+
+          const categorySelect = document.getElementById("upload-category-select");
+          const chosenCategory = categorySelect ? categorySelect.value : "Rooms";
+
+          let addedCount = 0;
+          files.forEach((file, index) => {
+            if (!file.type || !file.type.startsWith("image/")) return;
+            const reader = new FileReader();
+            reader.onload = (loadEvt) => {
+              const dataUrl = loadEvt.target && loadEvt.target.result;
+              if (typeof dataUrl !== "string") return;
+
+              const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ") || `Uploaded Photo ${index + 1}`;
+              state.galleryItems.unshift({
+                id: "local-" + Date.now() + "-" + index,
+                title: cleanName,
+                category: chosenCategory,
+                caption: `Uploaded local photo (${file.name}) added to ${chosenCategory}.`,
+                imageUrl: dataUrl,
+                imageAlt: cleanName
+              });
+              addedCount += 1;
+              if (addedCount === files.length) {
+                state.galleryFilter = "All";
+                renderApp();
+                showToast(`Added ${addedCount} local photo${addedCount > 1 ? "s" : ""} to Gallery.`);
+              }
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+      }
+
+      // Lightbox open triggers
+      document.querySelectorAll("[data-lightbox-id]").forEach((trig) => {
+        trig.addEventListener("click", () => {
+          const itemId = trig.getAttribute("data-lightbox-id");
+          openLightbox(itemId);
+        });
+      });
+
+      // Copy address buttons
+      ["copy-address-btn", "copy-address-home-btn"].forEach((id) => {
+        const copyBtn = document.getElementById(id);
+        if (copyBtn) {
+          copyBtn.addEventListener("click", () => {
+            copyTextToClipboard(ADDRESS_TEXT, "Address copied to clipboard.");
+          });
+        }
+      });
+    }
+
+    function syncHeroAutoSlider() {
+      clearInterval(slideTimer);
+      if (state.currentPath === "/" && !state.isSliderPaused) {
+        slideTimer = setInterval(() => {
+          state.slideIndex = (state.slideIndex + 1) % HERO_SLIDES.length;
+          // Only re-render if still on home and not paused
+          if (state.currentPath === "/" && !state.isSliderPaused) {
+            renderApp();
+          } else {
+            clearInterval(slideTimer);
+          }
+        }, 4800);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LIGHTBOX MODAL LOGIC
+     * =========================================================================
+     */
+    function openLightbox(itemId) {
+      const item = state.galleryItems.find((g) => g.id === itemId);
+      if (!item) return;
+
+      const modal = document.getElementById("lightbox-modal");
+      const catEl = document.getElementById("lightbox-category");
+      const titleEl = document.getElementById("lightbox-title");
+      const visualEl = document.getElementById("lightbox-visual");
+      const captionEl = document.getElementById("lightbox-caption");
+
+      if (!modal || !catEl || !titleEl || !visualEl || !captionEl) return;
+
+      catEl.textContent = item.category;
+      titleEl.textContent = item.title;
+      visualEl.innerHTML = renderRealPhoto({
+        src: item.imageUrl,
+        alt: item.imageAlt,
+        fallbackText: item.title,
+        imgClass: "max-h-[62vh] w-auto max-w-full object-contain rounded-lg"
+      });
+      captionEl.textContent = item.caption;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById("lightbox-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
+    document.getElementById("lightbox-modal")?.addEventListener("click", (e) => {
+      if (e.target.id === "lightbox-modal") {
+        closeLightbox();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+      }
+    });
+
+    // Initialize Application
+    document.title = getPageTitle(state.currentPath);
+    renderApp();
+  </script>
+</body>
+</html>
