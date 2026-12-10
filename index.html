@@ -1,2313 +1,1052 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Phone,
-  MessageCircle,
-  Wifi,
-  Car,
-  Utensils,
-  Clock,
-  ShieldCheck,
-  Sparkles,
-  Compass,
-  HeartHandshake,
-  MapPin,
-  ChevronLeft,
-  ChevronRight,
-  Menu,
-  X,
-  CheckCircle2,
-  Star,
-  Calendar,
-  Users,
-  BedDouble,
-  Maximize2,
-  Sun,
-  Navigation,
-  Train,
-  Plane,
-  Landmark,
-  ArrowRight,
-  ExternalLink,
-  HelpCircle,
-  ChevronDown,
-  Award,
-  Check
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnataka State Guest House | A Stay Built for the Mutt's Pilgrims</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+          },
+          colors: {
+            heritage: {
+              maroon: '#4A151B',
+              burgundy: '#6E1E26',
+              gold: '#C59B27',
+              sand: '#FAF6EF',
+              ivory: '#FFFDF9',
+              ink: '#1E1B18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF6EF;
+      color: #1E1B18;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display-serif {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3ECE0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C59B27;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4A151B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-stone-900">
 
-// ============================================================================
-// CONSTANTS & DATA
-// ============================================================================
-
-const CONTACT_INFO = {
-  name: 'Karnataka State Guest House',
-  tagline: 'Pilgrim Hospitality in Mantralayam',
-  phoneDisplay: '+91 9628074303',
-  phoneRaw: '919628074303',
-  telLink: 'tel:+919628074303',
-  address: 'Near Sri Raghavendra Swamy Mutt, Car Street Road, Mantralayam, Kurnool District, Andhra Pradesh 518345',
-  shortAddress: 'Steps away from Sri Raghavendra Swamy Mutt, Mantralayam',
-  email: 'reservations@karnatakastateguesthouse.in',
-  checkInTime: '12:00 PM',
-  checkOutTime: '11:00 AM',
-};
-
-const getWhatsAppUrl = (customMessage) => {
-  const defaultMsg =
-    'Namaskara! I would like to inquire about room availability at Karnataka State Guest House, Mantralayam.';
-  return `https://wa.me/${CONTACT_INFO.phoneRaw}?text=${encodeURIComponent(customMessage || defaultMsg)}`;
-};
-
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', path: '/' },
-  { id: 'gallery', label: 'Gallery', path: '/gallery' },
-  { id: 'rooms', label: 'Rooms', path: '/rooms' },
-  { id: 'amenities', label: 'Amenities', path: '/amenities' },
-  { id: 'location', label: 'Location', path: '/location' },
-];
-
-const HERO_SLIDES = [
-  {
-    id: 1,
-    badge: 'Sri Raghavendra Swamy Mutt Precinct',
-    title: "A stay built for the Mutt's pilgrims",
-    subtitle: 'A quiet stay, close to Sri Raghavendra Swamy Mutt',
-    description:
-      'Clean, serene rooms just a short walk from the sacred Brindavana, with warm staff who understand every rhythm of your Mantralayam yatra.',
-    image:
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1920&q=85',
-    primaryCta: 'Explore Rooms',
-    primaryPage: 'rooms',
-  },
-  {
-    id: 2,
-    badge: 'Restful Pilgrim Accommodation',
-    title: 'Peaceful comfort after early morning Darshan',
-    subtitle: 'Deluxe Rooms, AC Rooms & Spacious VIP Suites',
-    description:
-      'Thoughtfully maintained rooms designed for solo devotees, elders, and multi-generational families visiting Mantralayam.',
-    image:
-      'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1920&q=85',
-    primaryCta: 'Book on WhatsApp',
-    isWhatsApp: true,
-  },
-  {
-    id: 3,
-    badge: 'Satvik Hospitality & Guidance',
-    title: 'Authentic South Indian meals & 24/7 pilgrim care',
-    subtitle: 'Everything a pilgrim stay needs under one roof',
-    description:
-      'From fresh morning tiffin before Seva to secure vehicle parking and special assistance for senior citizens.',
-    image:
-      'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=85',
-    primaryCta: 'View Amenities',
-    primaryPage: 'amenities',
-  },
-  {
-    id: 4,
-    badge: 'Sacred Tungabhadra & Temple Town',
-    title: 'Steps from the Tungabhadra River & Mutt Entrance',
-    subtitle: 'Effortless walking access for all daily rituals',
-    description:
-      'Skip long commutes in crowded lanes—stay right where your spiritual journey begins at dawn.',
-    image:
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=85',
-    primaryCta: 'Check Location',
-    primaryPage: 'location',
-  },
-];
-
-const ROOMS_DATA = [
-  {
-    id: 'deluxe',
-    name: 'Deluxe Room',
-    popular: false,
-    tagline: 'Comfortable, no-frills rooms with the essentials covered.',
-    longDescription:
-      'Ideal for devotees and couples looking for a spotless, peaceful base near Sri Raghavendra Swamy Mutt. Features crisp linens, high-speed airflow, attached modern bath with 24-hour hot water, and instant room service.',
-    pricePerNight: 1499,
-    size: '210 sq. ft.',
-    occupancy: '2 Adults + 1 Child',
-    bedType: '1 Queen Bed / Twin Beds',
-    highlights: ['Free Wi-Fi', 'LCD TV', 'Attached Bathroom'],
-    fullFeatures: [
-      'Free High-Speed Wi-Fi',
-      '32-inch LCD TV with Regional Channels',
-      'Clean Attached Bathroom with 24/7 Geyser',
-      'Fresh Cotton Linens & Towels',
-      'Ceiling Fan & Cross-Ventilation',
-      'Complimentary RO Drinking Water',
-      '24/7 Front Desk & Housekeeping',
-    ],
-    image:
-      'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80',
-    whatsappMessage:
-      'Namaskara! I would like to book the *Deluxe Room* at Karnataka State Guest House, Mantralayam. Please share availability and tariff details.',
-  },
-  {
-    id: 'ac-room',
-    name: 'AC Room',
-    popular: true,
-    tagline: 'Air-conditioned comfort, useful through most of the year in Mantralayam.',
-    longDescription:
-      'Our most sought-after pilgrim category. Mantralayam stays warm across most months—step back from afternoon temple queues into a cool, quiet sanctuary with whisper-quiet split air conditioning and attentive room service.',
-    pricePerNight: 2199,
-    size: '250 sq. ft.',
-    occupancy: '2 Adults + 2 Children',
-    bedType: '1 King Bed',
-    highlights: ['Air Conditioning', 'Free Wi-Fi', 'Room Service'],
-    fullFeatures: [
-      'Whisper-Quiet Split Air Conditioning',
-      'Free High-Speed Wi-Fi',
-      'Prompt In-Room Dining & Room Service',
-      '32-inch Smart LCD TV',
-      'Modern Attached Bathroom with Hot Water',
-      'Work Desk & Luggage Rack',
-      'Power Backup for Uninterrupted Cooling',
-    ],
-    image:
-      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
-    whatsappMessage:
-      'Namaskara! I would like to book the *AC Room (Popular)* at Karnataka State Guest House, Mantralayam. Please share availability and tariff details.',
-  },
-  {
-    id: 'vip-suite',
-    name: 'VIP Suite',
-    popular: false,
-    tagline: 'Extra space and a dedicated level of service for longer stays.',
-    longDescription:
-      'Designed for families, elders, and extended spiritual retreats. Features a separate living lounge for family gatherings, complimentary Satvik South Indian breakfast, priority Mutt guidance, and personalized hospitality.',
-    pricePerNight: 3499,
-    size: '420 sq. ft.',
-    occupancy: 'Up to 4 Adults',
-    bedType: '1 King Bed + Separate Living Lounge',
-    highlights: ['VIP Treatment', 'Living Area', 'Breakfast Included'],
-    fullFeatures: [
-      'Dedicated VIP Hospitality & Priority Assistance',
-      'Spacious Separate Living & Seating Area',
-      'Complimentary South Indian Satvik Breakfast',
-      'Dual Air Conditioning (Bedroom + Living)',
-      'Free High-Speed Wi-Fi & 43-inch LCD TV',
-      'Premium Bath Amenities & 24/7 Hot Water',
-      'Tea/Coffee Maker & Fresh Fruit Basket',
-    ],
-    image:
-      'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80',
-    whatsappMessage:
-      'Namaskara! I would like to book the *VIP Suite* at Karnataka State Guest House, Mantralayam. Please share availability and tariff details.',
-  },
-];
-
-const AMENITIES_DATA = [
-  {
-    id: 'wifi',
-    title: 'Free Wi-Fi',
-    shortDesc: 'High-speed access across the property.',
-    longDesc:
-      'Stay connected with family back home, check online Mutt seva bookings, and manage digital travel tickets seamlessly from every room and lobby area.',
-    icon: Wifi,
-    tag: 'Connectivity',
-  },
-  {
-    id: 'parking',
-    title: 'Parking',
-    shortDesc: 'Secure space for your vehicle.',
-    longDesc:
-      'Dedicated, well-lit private parking within the guest house premises for cars, tempo travellers, and two-wheelers—eliminating street parking stress in Mantralayam.',
-    icon: Car,
-    tag: 'Convenience',
-  },
-  {
-    id: 'restaurant',
-    title: 'Restaurant',
-    shortDesc: 'South Indian meals and prasadam.',
-    longDesc:
-      'Hygienic, pure vegetarian South Indian tiffin, traditional Karnataka & Andhra meals, filter coffee, and Satvik dining prepared fresh daily for pilgrims.',
-    icon: Utensils,
-    tag: 'Satvik Dining',
-  },
-  {
-    id: 'service-247',
-    title: '24/7 Service',
-    shortDesc: 'Round-the-clock front desk and room service.',
-    longDesc:
-      'Whether your train arrives at 3:00 AM or you head out at dawn for Nirmalya Visarjana Darshan, our reception and support team are awake and ready.',
-    icon: Clock,
-    tag: 'Always Open',
-  },
-  {
-    id: 'security',
-    title: 'Security',
-    shortDesc: 'CCTV coverage and on-site personnel.',
-    longDesc:
-      'Complete peace of mind for families and solo travellers with 24-hour CCTV surveillance across corridors, entry gates, and parking, backed by trained guards.',
-    icon: ShieldCheck,
-    tag: 'Safe Stay',
-  },
-  {
-    id: 'housekeeping',
-    title: 'Housekeeping',
-    shortDesc: 'Daily cleaning and laundry service.',
-    longDesc:
-      'Spotless rooms sanitized every morning, fresh crisp bed linens, clean washrooms, and same-day traditional laundry service for multi-day stays.',
-    icon: Sparkles,
-    tag: 'Hygiene First',
-  },
-  {
-    id: 'tour-guidance',
-    title: 'Tour Guidance',
-    shortDesc: 'Local help with Mutt timings and travel.',
-    longDesc:
-      'Our knowledgeable local desk guides you on Sri Raghavendra Swamy Mutt seva schedules, Panchamukhi Anjaneya temple visits, Bichali, and railway transfers.',
-    icon: Compass,
-    tag: 'Local Insights',
-  },
-  {
-    id: 'special-care',
-    title: 'Special Care',
-    shortDesc: 'Extra assistance for elderly and disabled guests.',
-    longDesc:
-      'Ground-floor room priority, wheelchair assistance, luggage porters, and patient, respectful staff dedicated to making senior citizens feel at home.',
-    icon: HeartHandshake,
-    tag: 'Elder Friendly',
-  },
-];
-
-const GALLERY_ITEMS = [
-  {
-    id: 1,
-    title: 'Sri Raghavendra Swamy Mutt Precinct',
-    category: 'Mutt & Surroundings',
-    caption: 'Just a peaceful 3-minute walk from the sacred Mutt entrance.',
-    image:
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 2,
-    title: 'Air-Conditioned Pilgrim Room',
-    category: 'Rooms & Suites',
-    caption: 'Cool, serene interiors designed for restful sleep after Darshan.',
-    image:
-      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 3,
-    title: 'VIP Family Suite Living Lounge',
-    category: 'Rooms & Suites',
-    caption: 'Generous space for families and senior citizens on extended visits.',
-    image:
-      'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 4,
-    title: 'Traditional South Indian Satvik Meals',
-    category: 'Dining & Prasadam',
-    caption: 'Freshly prepared pure vegetarian meals and morning tiffin.',
-    image:
-      'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 5,
-    title: 'Guest House Facade & Courtyards',
-    category: 'Property & Exterior',
-    caption: 'Welcoming Karnataka heritage hospitality in the heart of Mantralayam.',
-    image:
-      'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 6,
-    title: 'Deluxe Pilgrim Room',
-    category: 'Rooms & Suites',
-    caption: 'Clean, bright, and thoughtfully equipped with all essentials.',
-    image:
-      'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 7,
-    title: 'Morning Tungabhadra River Ghats',
-    category: 'Mutt & Surroundings',
-    caption: 'Sacred morning snana ghats located minutes away from the property.',
-    image:
-      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 8,
-    title: 'Warm Reception & Pilgrim Helpdesk',
-    category: 'Property & Exterior',
-    caption: '24/7 assistance for check-ins, Mutt seva schedules, and local travel.',
-    image:
-      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 9,
-    title: 'Filter Coffee & Morning Tiffin',
-    category: 'Dining & Prasadam',
-    caption: 'Authentic Karnataka-style filter coffee served fresh every dawn.',
-    image:
-      'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
-  },
-];
-
-const DAILY_MUTT_SCHEDULE = [
-  {
-    time: '05:30 AM – 07:30 AM',
-    ritual: 'Tungabhadra Snana & Nirmalya Visarjana Darshan',
-    guestHouseSupport: '24/7 hot water ready from 4:00 AM & early wake-up calls on request.',
-  },
-  {
-    time: '08:00 AM – 10:30 AM',
-    ritual: 'Panchamrutha Abhisheka & Morning Sevas',
-    guestHouseSupport: 'Fresh South Indian breakfast & filter coffee served at our in-house restaurant.',
-  },
-  {
-    time: '11:30 AM – 01:30 PM',
-    ritual: 'Hastodaka & Anna Prasadam at the Mutt',
-    guestHouseSupport: 'Cool AC rooms ready for afternoon rest away from the midday Mantralayam sun.',
-  },
-  {
-    time: '06:30 PM – 08:30 PM',
-    ritual: 'Swasti Vachana, Rathotsava & Evening Mangalarathi',
-    guestHouseSupport: 'Safe, well-lit 3-minute walk back to the Guest House & light Satvik dinner.',
-  },
-];
-
-const TESTIMONIALS = [
-  {
-    id: 1,
-    name: 'Raghavendra Kulkarni',
-    city: 'Bengaluru, Karnataka',
-    stayType: 'AC Room • Family of 4',
-    rating: 5,
-    quote:
-      'Traveling with my 78-year-old mother, proximity to the Mutt was our top priority. Karnataka State Guest House made everything effortless—ground floor support, spotless rooms, and homely Karnataka food.',
-  },
-  {
-    id: 2,
-    name: 'Dr. Suma & Prakash Rao',
-    city: 'Mysuru, Karnataka',
-    stayType: 'VIP Suite • 3 Nights',
-    rating: 5,
-    quote:
-      'Booked directly on WhatsApp in two minutes. The VIP Suite gave our entire family plenty of room to rest between morning and evening sevas. Secure car parking inside the compound was a huge relief.',
-  },
-  {
-    id: 3,
-    name: 'Venkatesh Murthy',
-    city: 'Hubballi, Karnataka',
-    stayType: 'Deluxe Room • Overnight Halt',
-    rating: 5,
-    quote:
-      'Clean, honest, and peaceful. Even though we arrived at 4:30 AM from Mantralayam Road station, the front desk welcomed us warmly and guided us on the exact morning darshan timings.',
-  },
-];
-
-const NEARBY_LANDMARKS = [
-  {
-    name: 'Sri Raghavendra Swamy Mutt',
-    distance: '300 Meters',
-    time: '3–4 Mins Walk',
-    type: 'Sacred Temple',
-    desc: 'Direct walking path to the main Brindavana entrance and Prasadam hall.',
-  },
-  {
-    name: 'Tungabhadra River Pushkarani / Ghats',
-    distance: '550 Meters',
-    time: '6 Mins Walk',
-    type: 'Holy River',
-    desc: 'Traditional morning river bath ghats located right behind the temple precinct.',
-  },
-  {
-    name: 'Mantralayam Road Railway Station (MALM)',
-    distance: '16.5 Kilometers',
-    time: '25 Mins Drive',
-    type: 'Rail Hub',
-    desc: 'Direct cab and auto pickup assistance available 24/7 through our front desk.',
-  },
-  {
-    name: 'Panchamukhi Anjaneya Swamy Temple (Ganadhal)',
-    distance: '21 Kilometers',
-    time: '35 Mins Drive',
-    type: 'Pilgrimage Site',
-    desc: 'Sacred meditation cave of Sri Raghavendra Swamy across the Tungabhadra.',
-  },
-  {
-    name: 'Bichali Japadakatti (Sri Appanacharya)',
-    distance: '19 Kilometers',
-    time: '30 Mins Drive',
-    type: 'Heritage Site',
-    desc: 'Serene riverbank ashram—half-day cab tours arranged at reception.',
-  },
-  {
-    name: 'Rajiv Gandhi International Airport, Hyderabad (HYD)',
-    distance: '245 Kilometers',
-    time: '4.5 Hours Drive',
-    type: 'Airport',
-    desc: 'Connected via NH-44; outstation taxi arrangements available on advance notice.',
-  },
-];
-
-const FAQS = [
-  {
-    q: 'How far is Karnataka State Guest House from Sri Raghavendra Swamy Mutt?',
-    a: 'We are located just ~300 meters (a comfortable 3 to 4-minute walk) from the main entrance of Sri Raghavendra Swamy Mutt, making it effortless for early morning and late evening darshans.',
-  },
-  {
-    q: 'How do I confirm a room booking?',
-    a: 'You can book instantly via WhatsApp at +91 9628074303 or call our 24/7 reception directly. Our staff will immediately confirm room availability for your dates and share check-in details.',
-  },
-  {
-    q: 'Is vehicle parking available inside the property?',
-    a: 'Yes, we offer secure, CCTV-monitored parking space within our premises for guest cars and family vehicles at no extra charge.',
-  },
-  {
-    q: 'Do you have ground-floor rooms or assistance for elderly pilgrims?',
-    a: 'Absolutely. Special Care for senior citizens and differently-abled guests is one of our core commitments. Please mention elderly guests when messaging on WhatsApp so we can reserve easy-access rooms.',
-  },
-  {
-    q: 'What kind of food is served at the in-house restaurant?',
-    a: 'Our restaurant serves fresh, hygienic pure-vegetarian South Indian tiffin (idli, dosa, upma, pongal, filter coffee) and traditional Satvik meals tailored for pilgrims.',
-  },
-];
-
-// ============================================================================
-// UTILITY: CLEAN URL ROUTING WITHOUT '#'
-// ============================================================================
-
-const getPageFromPathname = (pathname) => {
-  const clean = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
-  if (clean === '/gallery') return 'gallery';
-  if (clean === '/rooms') return 'rooms';
-  if (clean === '/amenities') return 'amenities';
-  if (clean === '/location') return 'location';
-  return 'home';
-};
-
-// ============================================================================
-// REUSABLE UI COMPONENTS
-// ============================================================================
-
-const SectionHeader = ({ eyebrow, title, subtitle, align = 'center', light = false }) => (
-  <div className={`max-w-3xl ${align === 'center' ? 'mx-auto text-center' : 'text-left'} mb-12`}>
-    {eyebrow && (
-      <span
-        className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest mb-3 ${
-          light
-            ? 'bg-amber-500/20 text-amber-200 border border-amber-400/30'
-            : 'bg-amber-900/10 text-[#9A4E1A] border border-[#C86D2D]/20'
-        }`}
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#C86D2D]" />
-        {eyebrow}
-      </span>
-    )}
-    <h2
-      className={`text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-tight ${
-        light ? 'text-white' : 'text-[#2C1E16]'
-      }`}
-      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-    >
-      {title}
-    </h2>
-    {subtitle && (
-      <p
-        className={`mt-4 text-base sm:text-lg leading-relaxed ${
-          light ? 'text-stone-300' : 'text-[#5C4A3E]'
-        }`}
-      >
-        {subtitle}
-      </p>
-    )}
-  </div>
-);
-
-const RoomCard = ({ room, onSelectRoom }) => {
-  return (
-    <div
-      className={`group relative flex flex-col rounded-2xl overflow-hidden transition-all duration-300 bg-white ${
-        room.popular
-          ? 'ring-2 ring-[#C86D2D] shadow-xl shadow-amber-950/10 lg:-translate-y-2'
-          : 'border border-stone-200/90 shadow-md hover:shadow-xl hover:-translate-y-1'
-      }`}
-    >
-      {room.popular && (
-        <div className="absolute top-4 right-4 z-10 bg-gradient-to-r from-[#C86D2D] to-[#A85319] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
-          <Star className="w-3.5 h-3.5 fill-amber-200 text-amber-200" />
-          Popular
-        </div>
-      )}
-
-      {/* Image Header */}
-      <div className="relative h-60 sm:h-64 overflow-hidden bg-stone-200">
-        <img
-          src={room.image}
-          alt={room.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#2C1E16]/75 via-transparent to-transparent" />
-        <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
-          <div>
-            <span className="text-xs font-medium text-amber-200/90 block">{room.size}</span>
-            <h3
-              className="text-2xl font-bold tracking-tight"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              {room.name}
-            </h3>
-          </div>
-          <div className="text-right bg-[#2C1E16]/85 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/15">
-            <span className="text-xs text-stone-300 block">From</span>
-            <span className="text-base font-bold text-amber-300">
-              ₹{room.pricePerNight.toLocaleString('en-IN')}
-            </span>
-            <span className="text-[11px] text-stone-300">/night</span>
-          </div>
-        </div>
+  <!-- Top Utility Bar -->
+  <div class="bg-[#4A151B] text-amber-50 text-xs py-2 px-4 border-b border-amber-500/25">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>A quiet stay, close to Sri Raghavendra Swamy Mutt • Mantralayam</span>
       </div>
-
-      {/* Card Body */}
-      <div className="flex-1 flex flex-col p-6">
-        <p className="text-[#5C4A3E] text-sm sm:text-base leading-relaxed mb-5">{room.tagline}</p>
-
-        {/* Key Highlight Pills */}
-        <div className="space-y-2.5 mb-6 flex-1">
-          {room.highlights.map((feature, idx) => (
-            <div key={idx} className="flex items-center gap-2.5 text-sm font-medium text-[#2C1E16]">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
-                <Check className="w-3.5 h-3.5" />
-              </span>
-              <span>{feature}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Actions */}
-        <div className="pt-4 border-t border-stone-100 flex flex-col sm:flex-row gap-2.5">
-          <a
-            href={getWhatsAppUrl(room.whatsappMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow-sm hover:shadow transition-all"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Book on WhatsApp
-          </a>
-          {onSelectRoom && (
-            <button
-              type="button"
-              onClick={() => onSelectRoom(room)}
-              className="inline-flex items-center justify-center px-4 py-3 rounded-xl font-semibold text-sm text-[#2C1E16] bg-[#FAF7F2] hover:bg-stone-200/70 border border-stone-200 transition-colors"
-            >
-              Details
-            </button>
-          )}
-        </div>
+      <div class="flex items-center gap-4">
+        <a href="https://wa.me/919628074303" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors font-semibold">
+          WhatsApp: +91 9628074303
+        </a>
+        <span class="text-amber-400/50">|</span>
+        <a href="tel:+919628074303" class="hover:text-amber-300 transition-colors font-semibold">
+          Call: +91 9628074303
+        </a>
       </div>
     </div>
-  );
-};
+  </div>
 
-// ============================================================================
-// QUICK WHATSAPP AVAILABILITY WIDGET
-// ============================================================================
+  <!-- Sticky Header Menu (Home, Gallery, Rooms, Amenities, Location + WhatsApp + Call) -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-amber-900/15 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <a href="/" data-route="/" class="nav-link flex items-center gap-3 group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#4A151B] to-[#6E1E26] flex items-center justify-center text-amber-300 border border-amber-400/40 shadow-md group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-display-serif font-bold text-xl sm:text-2xl tracking-tight text-[#4A151B] block leading-none">Karnataka State Guest House</span>
+            <span class="text-[11px] font-semibold tracking-widest uppercase text-[#9A7414] mt-1 block">Mantralayam Pilgrim Stay</span>
+          </div>
+        </a>
 
-const QuickBookingWidget = ({ defaultRoom = 'AC Room' }) => {
-  const todayStr = new Date().toISOString().split('T')[0];
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Main Navigation">
+          <a href="/" data-route="/" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-stone-700 hover:text-[#4A151B] hover:bg-amber-50 transition-colors">Home</a>
+          <a href="/gallery" data-route="/gallery" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-stone-700 hover:text-[#4A151B] hover:bg-amber-50 transition-colors">Gallery</a>
+          <a href="/rooms" data-route="/rooms" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-stone-700 hover:text-[#4A151B] hover:bg-amber-50 transition-colors">Rooms</a>
+          <a href="/amenities" data-route="/amenities" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-stone-700 hover:text-[#4A151B] hover:bg-amber-50 transition-colors">Amenities</a>
+          <a href="/location" data-route="/location" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-stone-700 hover:text-[#4A151B] hover:bg-amber-50 transition-colors">Location</a>
+        </nav>
 
-  const [checkIn, setCheckIn] = useState(todayStr);
-  const [checkOut, setCheckOut] = useState(tomorrowStr);
-  const [roomType, setRoomType] = useState(defaultRoom);
-  const [guests, setGuests] = useState('2 Adults');
+        <!-- Desktop & Mobile WhatsApp + Call Actions -->
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/919628074303?text=Namaskaram%2C%20I%20would%20like%20to%20book%20a%20stay%20at%20Karnataka%20State%20Guest%20House%2C%20Mantralayam." target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1F6E43] hover:bg-[#165432] text-white shadow-sm transition-all">
+            <span>WhatsApp</span>
+          </a>
 
-  const handleWhatsAppSubmit = (e) => {
-    e.preventDefault();
-    const message = `Namaskara! I would like to check room availability at *Karnataka State Guest House, Mantralayam*:\n\n• *Room Category:* ${roomType}\n• *Check-in:* ${checkIn}\n• *Check-out:* ${checkOut}\n• *Guests:* ${guests}\n\nPlease confirm availability and tariff.`;
-    window.open(getWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
-  };
+          <a href="tel:+919628074303" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#4A151B] hover:bg-[#6E1E26] text-amber-200 border border-amber-400/30 shadow-sm transition-all">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            <span>Call</span>
+          </a>
 
-  return (
-    <div className="bg-white rounded-2xl shadow-xl shadow-stone-900/10 border border-stone-200/80 p-6 sm:p-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-stone-100">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#C86D2D]">
-            Instant Desk Response
-          </span>
-          <h3
-            className="text-xl sm:text-2xl font-bold text-[#2C1E16]"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Check Room Availability on WhatsApp
-          </h3>
-        </div>
-        <div className="inline-flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 self-start sm:self-auto">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          Reception Online 24/7
-        </div>
-      </div>
-
-      <form onSubmit={handleWhatsAppSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4A3E] mb-1.5">
-            Room Type
-          </label>
-          <select
-            value={roomType}
-            onChange={(e) => setRoomType(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 bg-[#FAF7F2] px-3.5 py-3 text-sm font-medium text-[#2C1E16] focus:outline-none focus:ring-2 focus:ring-[#C86D2D]"
-          >
-            <option value="Deluxe Room">Deluxe Room</option>
-            <option value="AC Room (Popular)">AC Room (Popular)</option>
-            <option value="VIP Suite">VIP Suite</option>
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4A3E] mb-1.5">
-            Check-In Date
-          </label>
-          <input
-            type="date"
-            value={checkIn}
-            min={todayStr}
-            onChange={(e) => setCheckIn(e.target.value)}
-            required
-            className="w-full rounded-xl border border-stone-300 bg-[#FAF7F2] px-3.5 py-3 text-sm font-medium text-[#2C1E16] focus:outline-none focus:ring-2 focus:ring-[#C86D2D]"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4A3E] mb-1.5">
-            Check-Out Date
-          </label>
-          <input
-            type="date"
-            value={checkOut}
-            min={checkIn || todayStr}
-            onChange={(e) => setCheckOut(e.target.value)}
-            required
-            className="w-full rounded-xl border border-stone-300 bg-[#FAF7F2] px-3.5 py-3 text-sm font-medium text-[#2C1E16] focus:outline-none focus:ring-2 focus:ring-[#C86D2D]"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4A3E] mb-1.5">
-            Pilgrims / Guests
-          </label>
-          <select
-            value={guests}
-            onChange={(e) => setGuests(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 bg-[#FAF7F2] px-3.5 py-3 text-sm font-medium text-[#2C1E16] focus:outline-none focus:ring-2 focus:ring-[#C86D2D]"
-          >
-            <option value="1 Adult">1 Adult</option>
-            <option value="2 Adults">2 Adults</option>
-            <option value="2 Adults + 1 Child">2 Adults + 1 Child</option>
-            <option value="Family (3-4 Adults)">Family (3–4 Adults)</option>
-            <option value="Group / Multiple Rooms">Group / Multiple Rooms</option>
-          </select>
-        </div>
-
-        <div className="flex items-end">
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow-md hover:shadow-lg transition-all cursor-pointer"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Send Inquiry
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2.5 rounded-xl text-stone-800 hover:bg-amber-50 focus:outline-none" aria-label="Toggle Menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
           </button>
         </div>
-      </form>
-    </div>
-  );
-};
-
-// ============================================================================
-// PAGE 1: HOME PAGE (LENGTHY, DYNAMIC, AUTO-SLIDER + FULL EXPERIENCE)
-// ============================================================================
-
-const HomePage = ({ navigateTo, onSelectRoom }) => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  }, []);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(nextSlide, 5000);
-    return () => clearInterval(timer);
-  }, [isPaused, nextSlide]);
-
-  return (
-    <div>
-      {/* 1. AUTO-ADVANCING HERO SLIDER */}
-      <section
-        className="relative w-full min-h-[600px] lg:min-h-[690px] flex items-center overflow-hidden bg-[#2C1E16]"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        {HERO_SLIDES.map((slide, index) => {
-          const isActive = index === currentSlide;
-          return (
-            <div
-              key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-              }`}
-            >
-              {/* Background Image with subtle zoom */}
-              <img
-                src={slide.image}
-                alt={slide.title}
-                className={`w-full h-full object-cover transition-transform duration-[7000ms] ease-out ${
-                  isActive ? 'scale-105' : 'scale-100'
-                }`}
-              />
-              {/* Warm Heritage Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#1F140E]/95 via-[#2C1E16]/80 to-[#2C1E16]/35" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1F140E]/80 via-transparent to-black/30" />
-
-              {/* Slide Content */}
-              <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
-                <div className="max-w-2xl py-20">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold tracking-wide mb-5 backdrop-blur-sm">
-                    <Landmark className="w-4 h-4 text-amber-300" />
-                    {slide.badge}
-                  </div>
-
-                  <h1
-                    className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight mb-4"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    {slide.title}
-                  </h1>
-
-                  <p className="text-lg sm:text-xl font-medium text-amber-200 mb-4">
-                    {slide.subtitle}
-                  </p>
-
-                  <p className="text-sm sm:text-base text-stone-200/95 leading-relaxed mb-8 max-w-xl">
-                    {slide.description}
-                  </p>
-
-                  {/* Hero CTAs */}
-                  <div className="flex flex-wrap items-center gap-3.5">
-                    {slide.isWhatsApp ? (
-                      <a
-                        href={getWhatsAppUrl()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow-lg shadow-emerald-950/40 transition-all"
-                      >
-                        <MessageCircle className="w-5 h-5" />
-                        Book on WhatsApp
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => navigateTo(slide.primaryPage)}
-                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-[#C86D2D] hover:bg-[#B25C20] shadow-lg shadow-amber-950/40 transition-all cursor-pointer"
-                      >
-                        {slide.primaryCta}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    )}
-
-                    <a
-                      href={CONTACT_INFO.telLink}
-                      className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 transition-all"
-                    >
-                      <Phone className="w-4 h-4 text-amber-300" />
-                      Call {CONTACT_INFO.phoneDisplay}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Slider Navigation Arrows */}
-        <button
-          type="button"
-          onClick={prevSlide}
-          aria-label="Previous slide"
-          className="hidden sm:flex absolute left-4 lg:left-8 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-[#C86D2D] text-white items-center justify-center backdrop-blur-sm border border-white/20 transition-colors cursor-pointer"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-        <button
-          type="button"
-          onClick={nextSlide}
-          aria-label="Next slide"
-          className="hidden sm:flex absolute right-4 lg:right-8 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-[#C86D2D] text-white items-center justify-center backdrop-blur-sm border border-white/20 transition-colors cursor-pointer"
-        >
-          <ChevronRight className="w-6 h-6" />
-        </button>
-
-        {/* Slide Indicators */}
-        <div className="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
-          {HERO_SLIDES.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setCurrentSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                idx === currentSlide ? 'w-9 bg-[#C86D2D]' : 'w-2.5 bg-white/50 hover:bg-white/80'
-              }`}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* FLOATING AVAILABILITY BAR */}
-      <section className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-12">
-        <QuickBookingWidget />
-      </section>
-
-      {/* 2. WELCOME & HERITAGE OVERVIEW ("A stay built for the Mutt's pilgrims") */}
-      <section className="py-20 lg:py-28 bg-[#FAF7F2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left Editorial Visual Collage */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                <img
-                  src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1000&q=85"
-                  alt="Sri Raghavendra Swamy Mutt Mantralayam"
-                  className="w-full h-[380px] sm:h-[460px] object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2C1E16]/70 via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 text-white">
-                  <p className="text-xs uppercase tracking-widest text-amber-300 font-semibold">
-                    Mantralayam • Andhra Pradesh
-                  </p>
-                  <p className="text-lg font-bold">
-                    3-Minute Walk to Sri Raghavendra Swamy Brindavana
-                  </p>
-                </div>
-              </div>
-
-              {/* Floating Trust Badge */}
-              <div className="hidden sm:flex items-center gap-4 bg-white p-5 rounded-2xl shadow-xl border border-stone-200/80 absolute -bottom-7 -right-6 max-w-xs">
-                <div className="w-12 h-12 rounded-xl bg-amber-100 text-[#C86D2D] flex items-center justify-center flex-shrink-0">
-                  <Award className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[#2C1E16]">Trusted by Pilgrim Families</p>
-                  <p className="text-xs text-[#5C4A3E] mt-0.5">
-                    Clean rooms, Satvik meals & 24/7 front desk support
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Story & Exact Copy */}
-            <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest mb-4 bg-amber-900/10 text-[#9A4E1A] border border-[#C86D2D]/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C86D2D]" />
-                Pilgrim Hospitality
-              </span>
-
-              <h2
-                className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#2C1E16] leading-tight mb-3"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              >
-                A stay built for the Mutt's pilgrims
-              </h2>
-
-              <p className="text-lg sm:text-xl font-semibold text-[#C86D2D] mb-5">
-                A quiet stay, close to Sri Raghavendra Swamy Mutt
-              </p>
-
-              <p className="text-base sm:text-lg text-[#5C4A3E] leading-relaxed mb-8">
-                Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam —
-                clean rooms, a short walk to the Mutt, and staff who know exactly what your trip
-                needs.
-              </p>
-
-              {/* Key Pilgrim Pillars */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-stone-200/80 shadow-sm">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#C86D2D] flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-[#2C1E16]">Steps from the Mutt</h4>
-                    <p className="text-xs text-[#5C4A3E] mt-1">
-                      Easy walk for early morning Nirmalya Visarjana & evening Rathotsava.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-stone-200/80 shadow-sm">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#C86D2D] flex items-center justify-center flex-shrink-0">
-                    <HeartHandshake className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-[#2C1E16]">Elder & Family Ready</h4>
-                    <p className="text-xs text-[#5C4A3E] mt-1">
-                      Ground-level assistance, hot water from dawn, and calm surroundings.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => navigateTo('rooms')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#2C1E16] hover:bg-[#3F2C21] transition-colors cursor-pointer"
-                >
-                  Explore Room Categories
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('gallery')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-[#2C1E16] bg-white hover:bg-stone-100 border border-stone-300 transition-colors cursor-pointer"
-                >
-                  View Photo Gallery
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. ROOMS PREVIEW SECTION ("Rooms for every kind of visit") */}
-      <section className="py-20 lg:py-28 bg-white border-y border-stone-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Accommodation"
-            title="Rooms for every kind of visit"
-            subtitle="From a simple overnight halt to a longer stay with family — pick what fits your trip."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
-            {ROOMS_DATA.map((room) => (
-              <RoomCard key={room.id} room={room} onSelectRoom={onSelectRoom} />
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <button
-              type="button"
-              onClick={() => navigateTo('rooms')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-[#9A4E1A] bg-amber-50 hover:bg-amber-100 border border-[#C86D2D]/30 transition-colors cursor-pointer"
-            >
-              Compare Full Room Specifications & Tariff Calculator
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. AMENITIES SHOWCASE SECTION ("What's included") */}
-      <section className="py-20 lg:py-28 bg-[#FAF7F2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="What's Included"
-            title="Everything a pilgrim stay needs"
-            subtitle="Thoughtful facilities included with your stay so you can focus entirely on your spiritual visit."
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {AMENITIES_DATA.map((item) => {
-              const IconComponent = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-sm hover:shadow-md hover:border-[#C86D2D]/40 transition-all group"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-amber-50 group-hover:bg-[#C86D2D] text-[#C86D2D] group-hover:text-white flex items-center justify-center transition-colors mb-4">
-                    <IconComponent className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-lg font-bold text-[#2C1E16] mb-1.5">{item.title}</h3>
-                  <p className="text-sm text-[#5C4A3E] leading-relaxed">{item.shortDesc}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-12 text-center">
-            <button
-              type="button"
-              onClick={() => navigateTo('amenities')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#2C1E16] hover:bg-[#3F2C21] transition-colors cursor-pointer"
-            >
-              Explore All Facilities & Pilgrim FAQs
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. DAILY PILGRIM RHYTHM & MUTT TIMINGS GUIDE (Adds rich depth to Home) */}
-      <section className="py-20 lg:py-28 bg-[#2C1E16] text-white relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <SectionHeader
-            light
-            eyebrow="Mantralayam Yatra Companion"
-            title="Aligned with Sri Raghavendra Swamy Mutt's daily schedule"
-            subtitle="Our housekeeping, hot water, and dining timings are thoughtfully synchronized with the sacred rituals of Mantralayam."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {DAILY_MUTT_SCHEDULE.map((slot, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl bg-white/5 border border-white/10 p-6 sm:p-7 backdrop-blur-sm hover:bg-white/10 transition-colors"
-              >
-                <div className="flex items-center gap-2.5 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
-                  <Sun className="w-4 h-4" />
-                  {slot.time}
-                </div>
-                <h3
-                  className="text-xl font-bold text-white mb-2.5"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  {slot.ritual}
-                </h3>
-                <p className="text-sm text-stone-300 leading-relaxed flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                  <span>{slot.guestHouseSupport}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. PILGRIM TESTIMONIALS */}
-      <section className="py-20 lg:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Guest Experiences"
-            title="Words from fellow devotees"
-            subtitle="Families and senior pilgrims from across Karnataka and South India share their stay experience."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {TESTIMONIALS.map((t) => (
-              <div
-                key={t.id}
-                className="rounded-2xl bg-[#FAF7F2] border border-stone-200/80 p-7 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-amber-500 mb-4">
-                    {[...Array(t.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-amber-500" />
-                    ))}
-                  </div>
-                  <p className="text-[#2C1E16] text-sm sm:text-base leading-relaxed italic mb-6">
-                    "{t.quote}"
-                  </p>
-                </div>
-                <div className="pt-4 border-t border-stone-200/80">
-                  <p className="font-bold text-sm text-[#2C1E16]">{t.name}</p>
-                  <p className="text-xs text-[#5C4A3E] mt-0.5">
-                    {t.city} • <span className="text-[#9A4E1A] font-medium">{t.stayType}</span>
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. LOCATION SNAPSHOT & DIRECT CONTACT CTA BANNER */}
-      <section className="py-20 bg-[#FAF7F2] border-t border-stone-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-gradient-to-br from-[#2C1E16] via-[#3B271C] to-[#231711] text-white p-8 sm:p-12 lg:p-14 shadow-2xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-400/30 mb-4">
-                  <MapPin className="w-3.5 h-3.5" />
-                  Mantralayam • Steps from the Mutt
-                </span>
-                <h2
-                  className="text-3xl sm:text-4xl font-bold leading-tight mb-4"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Planning your Mantralayam Darshan?
-                </h2>
-                <p className="text-stone-300 text-base sm:text-lg leading-relaxed mb-6">
-                  Reach out directly on WhatsApp or call our front desk for instant room confirmation,
-                  train pickup coordination from Mantralayam Road station, or elderly care requests.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-4">
-                  <a
-                    href={getWhatsAppUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 px-6 py-4 rounded-xl font-bold text-sm sm:text-base text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow-lg transition-all"
-                  >
-                    <MessageCircle className="w-5 h-5" />
-                    WhatsApp: {CONTACT_INFO.phoneDisplay}
-                  </a>
-
-                  <a
-                    href={CONTACT_INFO.telLink}
-                    className="inline-flex items-center gap-2.5 px-6 py-4 rounded-xl font-bold text-sm sm:text-base text-[#2C1E16] bg-amber-300 hover:bg-amber-200 shadow-lg transition-all"
-                  >
-                    <Phone className="w-5 h-5" />
-                    Call Front Desk
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('location')}
-                    className="inline-flex items-center gap-2 px-5 py-4 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-colors cursor-pointer"
-                  >
-                    <Navigation className="w-4 h-4 text-amber-300" />
-                    Location & Directions
-                  </button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-4">
-                <h3 className="font-bold text-lg text-amber-200">Quick Distance Guide</h3>
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between items-center py-2 border-b border-white/10">
-                    <span className="text-stone-200">Sri Raghavendra Swamy Mutt</span>
-                    <span className="font-bold text-amber-300">3 Mins Walk</span>
-                  </div>
-                  <div className="flex justify-between items-center py-2 border-b border-white/10">
-                    <span className="text-stone-200">Tungabhadra River Ghats</span>
-                    <span className="font-bold text-amber-300">6 Mins Walk</span>
-                  </div>
-                  <div className="flex justify-between items-center py-2 border-b border-white/10">
-                    <span className="text-stone-200">Mantralayam Road Station</span>
-                    <span className="font-bold text-amber-300">25 Mins Drive</span>
-                  </div>
-                  <div className="flex justify-between items-center pt-1">
-                    <span className="text-stone-200">Check-In / Check-Out</span>
-                    <span className="font-bold text-white">12:00 PM / 11:00 AM</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-};
-
-// ============================================================================
-// PAGE 2: GALLERY PAGE
-// ============================================================================
-
-const GalleryPage = () => {
-  const categories = [
-    'All',
-    'Rooms & Suites',
-    'Dining & Prasadam',
-    'Mutt & Surroundings',
-    'Property & Exterior',
-  ];
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [lightboxItem, setLightboxItem] = useState(null);
-
-  const filteredItems =
-    activeCategory === 'All'
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === activeCategory);
-
-  return (
-    <div className="bg-[#FAF7F2] min-h-screen">
-      {/* Page Banner */}
-      <div className="bg-[#2C1E16] text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-400/30 mb-3">
-            Visual Tour
-          </span>
-          <h1
-            className="text-3xl sm:text-5xl font-bold tracking-tight mb-4"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Guest House & Mantralayam Gallery
-          </h1>
-          <p className="text-stone-300 max-w-2xl mx-auto text-base sm:text-lg">
-            Take a closer look at our clean rooms, Satvik South Indian dining, and our peaceful
-            neighborhood steps away from Sri Raghavendra Swamy Mutt.
-          </p>
-        </div>
-      </div>
-
-      {/* Category Filter Tabs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActiveCategory(cat)}
-              className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
-                activeCategory === cat
-                  ? 'bg-[#C86D2D] text-white shadow-md'
-                  : 'bg-white text-[#5C4A3E] hover:bg-stone-100 border border-stone-200'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* Photo Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => setLightboxItem(item)}
-              className="group relative rounded-2xl overflow-hidden bg-white border border-stone-200 shadow-sm hover:shadow-xl transition-all cursor-pointer"
-            >
-              <div className="relative h-64 overflow-hidden">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2C1E16]/80 via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
-                <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/55 text-amber-200 backdrop-blur-sm">
-                  {item.category}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Enlarge photo"
-                  className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 text-[#2C1E16] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                </button>
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <h3 className="font-bold text-lg leading-snug">{item.title}</h3>
-                  <p className="text-xs text-stone-200 mt-1">{item.caption}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom Booking Prompt */}
-        <div className="mt-16 bg-white rounded-2xl p-8 border border-stone-200 text-center max-w-3xl mx-auto shadow-sm">
-          <h3
-            className="text-2xl font-bold text-[#2C1E16] mb-2"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Want live room photos or video before booking?
-          </h3>
-          <p className="text-sm sm:text-base text-[#5C4A3E] mb-6">
-            Message our front desk on WhatsApp—we will gladly share current room availability and
-            walkthrough details.
-          </p>
-          <a
-            href={getWhatsAppUrl(
-              'Namaskara! Could you please share room availability and photos for Karnataka State Guest House, Mantralayam?'
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow transition-all"
-          >
-            <MessageCircle className="w-5 h-5" />
-            Chat on WhatsApp ({CONTACT_INFO.phoneDisplay})
-          </a>
-        </div>
-      </div>
-
-      {/* Lightbox Modal */}
-      {lightboxItem && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxItem(null)}
-        >
-          <div
-            className="relative max-w-4xl w-full bg-[#2C1E16] rounded-2xl overflow-hidden shadow-2xl border border-white/15"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxItem(null)}
-              className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={lightboxItem.image}
-              alt={lightboxItem.title}
-              className="w-full max-h-[75vh] object-contain bg-black"
-            />
-            <div className="p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                  {lightboxItem.category}
-                </span>
-                <h3 className="text-xl font-bold mt-0.5">{lightboxItem.title}</h3>
-                <p className="text-sm text-stone-300 mt-1">{lightboxItem.caption}</p>
-              </div>
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] flex-shrink-0"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Book Stay
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-// ============================================================================
-// PAGE 3: ROOMS PAGE
-// ============================================================================
-
-const RoomsPage = ({ onSelectRoom }) => {
-  const [nights, setNights] = useState(2);
-  const [selectedTariffRoom, setSelectedTariffRoom] = useState(ROOMS_DATA[1]);
-
-  const estimatedTotal = selectedTariffRoom.pricePerNight * nights;
-
-  return (
-    <div className="bg-[#FAF7F2] min-h-screen">
-      {/* Header Banner */}
-      <div className="bg-[#2C1E16] text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-400/30 mb-3">
-            Rooms & Suites
-          </span>
-          <h1
-            className="text-3xl sm:text-5xl font-bold tracking-tight mb-4"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Rooms for every kind of visit
-          </h1>
-          <p className="text-stone-300 max-w-2xl mx-auto text-base sm:text-lg">
-            From a simple overnight halt to a longer stay with family — pick what fits your trip.
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
-        {/* Detailed Room Breakdown Cards */}
-        <div className="space-y-10">
-          {ROOMS_DATA.map((room) => (
-            <div
-              key={room.id}
-              className={`rounded-3xl overflow-hidden bg-white shadow-lg transition-all ${
-                room.popular
-                  ? 'ring-2 ring-[#C86D2D]'
-                  : 'border border-stone-200/90'
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* Room Photo */}
-                <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[340px]">
-                  <img
-                    src={room.image}
-                    alt={room.name}
-                    className="w-full h-full object-cover"
-                  />
-                  {room.popular && (
-                    <div className="absolute top-4 left-4 bg-gradient-to-r from-[#C86D2D] to-[#A85319] text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
-                      <Star className="w-3.5 h-3.5 fill-amber-200 text-amber-200" />
-                      Popular Choice
-                    </div>
-                  )}
-                </div>
-
-                {/* Room Specs & Features */}
-                <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-                      <div>
-                        <h2
-                          className="text-2xl sm:text-3xl font-bold text-[#2C1E16]"
-                          style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                        >
-                          {room.name}
-                        </h2>
-                        <p className="text-sm sm:text-base font-medium text-[#C86D2D] mt-1">
-                          {room.tagline}
-                        </p>
-                      </div>
-                      <div className="bg-[#FAF7F2] px-4 py-2.5 rounded-xl border border-stone-200 text-right">
-                        <span className="text-xs text-[#5C4A3E] block">Tariff Starting</span>
-                        <span className="text-2xl font-bold text-[#2C1E16]">
-                          ₹{room.pricePerNight.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-xs text-[#5C4A3E]"> / night</span>
-                      </div>
-                    </div>
-
-                    <p className="text-sm sm:text-base text-[#5C4A3E] leading-relaxed mb-6">
-                      {room.longDescription}
-                    </p>
-
-                    {/* Specs Strip */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/70 mb-6">
-                      <div className="flex items-center gap-2.5">
-                        <Maximize2 className="w-4 h-4 text-[#C86D2D]" />
-                        <div>
-                          <span className="text-[11px] uppercase tracking-wider text-[#5C4A3E] block">
-                            Room Size
-                          </span>
-                          <span className="text-xs sm:text-sm font-bold text-[#2C1E16]">
-                            {room.size}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <Users className="w-4 h-4 text-[#C86D2D]" />
-                        <div>
-                          <span className="text-[11px] uppercase tracking-wider text-[#5C4A3E] block">
-                            Occupancy
-                          </span>
-                          <span className="text-xs sm:text-sm font-bold text-[#2C1E16]">
-                            {room.occupancy}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <BedDouble className="w-4 h-4 text-[#C86D2D]" />
-                        <div>
-                          <span className="text-[11px] uppercase tracking-wider text-[#5C4A3E] block">
-                            Bedding
-                          </span>
-                          <span className="text-xs sm:text-sm font-bold text-[#2C1E16]">
-                            {room.bedType}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Full Checklist */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-8">
-                      {room.fullFeatures.map((feat, i) => (
-                        <div key={i} className="flex items-center gap-2.5 text-sm text-[#2C1E16]">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                          <span>{feat}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* CTA Buttons */}
-                  <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-stone-100">
-                    <a
-                      href={getWhatsAppUrl(room.whatsappMessage)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow transition-all"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      Book on WhatsApp
-                    </a>
-                    <a
-                      href={CONTACT_INFO.telLink}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-[#2C1E16] bg-[#FAF7F2] hover:bg-stone-200/70 border border-stone-300 transition-colors"
-                    >
-                      <Phone className="w-4 h-4 text-[#C86D2D]" />
-                      Call {CONTACT_INFO.phoneDisplay}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Interactive Stay Tariff Estimator */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-stone-200 shadow-md">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#C86D2D]">
-                Plan Your Yatra Budget
-              </span>
-              <h3
-                className="text-2xl sm:text-3xl font-bold text-[#2C1E16] mt-1 mb-3"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              >
-                Interactive Stay Tariff Estimator
-              </h3>
-              <p className="text-sm sm:text-base text-[#5C4A3E] mb-6">
-                Select your preferred room category and number of nights to estimate your stay
-                cost and send an instant booking request on WhatsApp.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C4A3E] mb-2">
-                    Select Room Category
-                  </label>
-                  <div className="space-y-2">
-                    {ROOMS_DATA.map((r) => (
-                      <button
-                        key={r.id}
-                        type="button"
-                        onClick={() => setSelectedTariffRoom(r)}
-                        className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left text-sm font-semibold transition-all cursor-pointer ${
-                          selectedTariffRoom.id === r.id
-                            ? 'bg-amber-50 border-[#C86D2D] text-[#2C1E16]'
-                            : 'bg-[#FAF7F2] border-stone-200 text-[#5C4A3E] hover:bg-stone-100'
-                        }`}
-                      >
-                        <span>
-                          {r.name}{' '}
-                          {r.popular && (
-                            <span className="ml-1.5 text-[10px] uppercase bg-[#C86D2D] text-white px-2 py-0.5 rounded-full">
-                              Popular
-                            </span>
-                          )}
-                        </span>
-                        <span>₹{r.pricePerNight.toLocaleString('en-IN')}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C4A3E] mb-2">
-                    Number of Nights: <span className="text-[#C86D2D]">{nights} Night(s)</span>
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value={nights}
-                    onChange={(e) => setNights(Number(e.target.value))}
-                    className="w-full accent-[#C86D2D] my-4 cursor-pointer"
-                  />
-                  <div className="flex justify-between text-xs text-[#5C4A3E]">
-                    <span>1 Night</span>
-                    <span>5 Nights</span>
-                    <span>10 Nights</span>
-                  </div>
-                  <div className="mt-5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-[#5C4A3E]">
-                    Includes Free Wi-Fi, secure vehicle parking, 24/7 front desk, and daily
-                    housekeeping.
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 bg-[#2C1E16] text-white rounded-2xl p-6 sm:p-8">
-              <p className="text-xs uppercase tracking-widest text-amber-300 font-semibold">
-                Estimated Stay Summary
-              </p>
-              <h4 className="text-2xl font-bold mt-1">{selectedTariffRoom.name}</h4>
-              <p className="text-sm text-stone-300 mt-1">
-                {nights} Night(s) × ₹{selectedTariffRoom.pricePerNight.toLocaleString('en-IN')}
-              </p>
-
-              <div className="my-6 py-4 border-y border-white/15 flex items-baseline justify-between">
-                <span className="text-sm text-stone-300">Estimated Total</span>
-                <span className="text-3xl font-bold text-amber-300">
-                  ₹{estimatedTotal.toLocaleString('en-IN')}
-                </span>
-              </div>
-
-              <a
-                href={getWhatsAppUrl(
-                  `Namaskara! I would like to book *${selectedTariffRoom.name}* for *${nights} night(s)* (Estimated ₹${estimatedTotal.toLocaleString('en-IN')}) at Karnataka State Guest House, Mantralayam.`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow-lg transition-all"
-              >
-                <MessageCircle className="w-5 h-5" />
-                Reserve This Stay on WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
-  );
-};
 
-// ============================================================================
-// PAGE 4: AMENITIES PAGE
-// ============================================================================
-
-const AmenitiesPage = () => {
-  const [openFaq, setOpenFaq] = useState(0);
-
-  return (
-    <div className="bg-[#FAF7F2] min-h-screen">
-      {/* Header Banner */}
-      <div className="bg-[#2C1E16] text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-400/30 mb-3">
-            What's Included
-          </span>
-          <h1
-            className="text-3xl sm:text-5xl font-bold tracking-tight mb-4"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Everything a pilgrim stay needs
-          </h1>
-          <p className="text-stone-300 max-w-2xl mx-auto text-base sm:text-lg">
-            Every amenity at Karnataka State Guest House is thoughtfully arranged to make your
-            Mantralayam visit peaceful, safe, and effortless.
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Detailed 8 Amenities Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-          {AMENITIES_DATA.map((item) => {
-            const IconComponent = item.icon;
-            return (
-              <div
-                key={item.id}
-                className="bg-white rounded-2xl p-7 sm:p-8 border border-stone-200/90 shadow-sm hover:shadow-lg transition-all flex items-start gap-5"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-[#C86D2D] flex items-center justify-center flex-shrink-0 border border-[#C86D2D]/20">
-                  <IconComponent className="w-7 h-7" />
-                </div>
-                <div>
-                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#9A4E1A] bg-amber-900/10 px-2.5 py-0.5 rounded-full mb-2">
-                    {item.tag}
-                  </span>
-                  <h2
-                    className="text-2xl font-bold text-[#2C1E16] mb-1.5"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    {item.title}
-                  </h2>
-                  <p className="text-sm font-semibold text-[#C86D2D] mb-2">{item.shortDesc}</p>
-                  <p className="text-sm sm:text-base text-[#5C4A3E] leading-relaxed">
-                    {item.longDesc}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Pilgrim FAQ Section */}
-        <div className="max-w-3xl mx-auto">
-          <SectionHeader
-            eyebrow="Pilgrim Helpdesk"
-            title="Frequently Asked Questions"
-            subtitle="Helpful answers for devotees planning their stay near Sri Raghavendra Swamy Mutt."
-          />
-
-          <div className="space-y-3.5">
-            {FAQS.map((faq, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? -1 : index)}
-                    className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left font-bold text-[#2C1E16] hover:bg-stone-50 transition-colors cursor-pointer"
-                  >
-                    <span className="text-base sm:text-lg">{faq.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-[#C86D2D] flex-shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 sm:px-6 pb-6 text-sm sm:text-base text-[#5C4A3E] leading-relaxed border-t border-stone-100 pt-4">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden lg:hidden bg-[#FFFDF9] border-t border-amber-900/15 px-4 pt-3 pb-5 space-y-1.5 shadow-lg">
+      <a href="/" data-route="/" class="nav-link block px-4 py-3 rounded-xl text-base font-medium text-stone-800 hover:bg-amber-50">Home</a>
+      <a href="/gallery" data-route="/gallery" class="nav-link block px-4 py-3 rounded-xl text-base font-medium text-stone-800 hover:bg-amber-50">Gallery</a>
+      <a href="/rooms" data-route="/rooms" class="nav-link block px-4 py-3 rounded-xl text-base font-medium text-stone-800 hover:bg-amber-50">Rooms</a>
+      <a href="/amenities" data-route="/amenities" class="nav-link block px-4 py-3 rounded-xl text-base font-medium text-stone-800 hover:bg-amber-50">Amenities</a>
+      <a href="/location" data-route="/location" class="nav-link block px-4 py-3 rounded-xl text-base font-medium text-stone-800 hover:bg-amber-50">Location</a>
+      <div class="pt-2 grid grid-cols-2 gap-2">
+        <a href="https://wa.me/919628074303?text=Namaskaram%2C%20I%20would%20like%20to%20book%20a%20stay%20at%20Karnataka%20State%20Guest%20House%2C%20Mantralayam." target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl text-center text-sm font-bold bg-[#1F6E43] text-white">WhatsApp</a>
+        <a href="tel:+919628074303" class="px-4 py-3 rounded-xl text-center text-sm font-bold bg-[#4A151B] text-amber-200">Call +91 9628074303</a>
       </div>
     </div>
-  );
-};
+  </header>
 
-// ============================================================================
-// PAGE 5: LOCATION PAGE
-// ============================================================================
+  <!-- Dynamic Page View Container -->
+  <main id="app-root" class="flex-grow">
+    <!-- Rendered dynamically by router -->
+  </main>
 
-const LocationPage = () => {
-  return (
-    <div className="bg-[#FAF7F2] min-h-screen">
-      {/* Header Banner */}
-      <div className="bg-[#2C1E16] text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-400/30 mb-3">
-            Location & Directions
-          </span>
-          <h1
-            className="text-3xl sm:text-5xl font-bold tracking-tight mb-4"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Steps away from Sri Raghavendra Swamy Mutt
-          </h1>
-          <p className="text-stone-300 max-w-2xl mx-auto text-base sm:text-lg">
-            Conveniently situated in the heart of Mantralayam for effortless walking access to
-            daily Darshan, Tungabhadra Ghats, and Prasadam halls.
+  <!-- Heritage Maroon Footer -->
+  <footer class="bg-[#4A151B] text-amber-50 border-t border-amber-500/25 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div class="lg:col-span-2 space-y-4">
+          <h2 class="font-display-serif font-bold text-3xl text-white">Karnataka State Guest House</h2>
+          <p class="text-amber-100/90 text-sm leading-relaxed max-w-xl">
+            A quiet stay, close to Sri Raghavendra Swamy Mutt. Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.
           </p>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
-        {/* Address & Interactive Map Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Address & Direct Help Card */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-7 sm:p-9 border border-stone-200 shadow-md flex flex-col justify-between">
-            <div>
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C86D2D] mb-3">
-                <MapPin className="w-4 h-4" />
-                Property Address
-              </span>
-              <h2
-                className="text-2xl sm:text-3xl font-bold text-[#2C1E16] mb-4"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              >
-                {CONTACT_INFO.name}
-              </h2>
-              <p className="text-base text-[#5C4A3E] leading-relaxed mb-6">
-                {CONTACT_INFO.address}
-              </p>
-
-              <div className="space-y-4 py-5 border-y border-stone-100 mb-6">
-                <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-[#C86D2D] mt-0.5 flex-shrink-0" />
-                  <div>
-                    <span className="text-xs font-semibold uppercase text-[#5C4A3E] block">
-                      24/7 Reception & Directions Helpline
-                    </span>
-                    <a
-                      href={CONTACT_INFO.telLink}
-                      className="text-base font-bold text-[#2C1E16] hover:text-[#C86D2D]"
-                    >
-                      {CONTACT_INFO.phoneDisplay}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Train className="w-5 h-5 text-[#C86D2D] mt-0.5 flex-shrink-0" />
-                  <div>
-                    <span className="text-xs font-semibold uppercase text-[#5C4A3E] block">
-                      Nearest Railway Station
-                    </span>
-                    <span className="text-sm font-bold text-[#2C1E16]">
-                      Mantralayam Road (MALM) — 16.5 km (25 mins)
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <a
-                href="https://www.google.com/maps/search/?api=1&query=Sri+Raghavendra+Swamy+Mutt+Mantralayam"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-white bg-[#2C1E16] hover:bg-[#3F2C21] transition-colors"
-              >
-                <Navigation className="w-4 h-4 text-amber-300" />
-                Open in Google Maps
-                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-              </a>
-
-              <a
-                href={getWhatsAppUrl(
-                  'Namaskara! Please share the exact live Google Maps pin for Karnataka State Guest House, Mantralayam.'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E] transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Request Live Location Pin on WhatsApp
-              </a>
-            </div>
-          </div>
-
-          {/* Embedded Google Map */}
-          <div className="lg:col-span-7 rounded-3xl overflow-hidden shadow-md border border-stone-200 min-h-[380px] bg-stone-200">
-            <iframe
-              title="Karnataka State Guest House Mantralayam Location Map"
-              src="https://www.google.com/maps?q=Sri%20Raghavendra%20Swamy%20Mutt%2C%20Mantralayam%2C%20Andhra%20Pradesh&output=embed"
-              className="w-full h-full min-h-[420px] border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="https://wa.me/919628074303?text=Namaskaram%2C%20I%20would%20like%20to%20book%20a%20room%20at%20Karnataka%20State%20Guest%20House." target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-[#1F6E43] hover:bg-[#165432] text-white text-xs sm:text-sm font-bold transition-colors">
+              WhatsApp: +91 9628074303
+            </a>
+            <a href="tel:+919628074303" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#2B0B0F] text-xs sm:text-sm font-bold transition-colors">
+              Call +91 9628074303
+            </a>
           </div>
         </div>
 
-        {/* Nearby Sacred Sites & Transit Distances */}
         <div>
-          <SectionHeader
-            eyebrow="Distances & Connectivity"
-            title="Sacred Landmarks & Travel Hubs"
-            subtitle="Everything you need to plan your arrival and local temple visits in Mantralayam."
-          />
+          <h3 class="font-bold text-amber-300 text-xs uppercase tracking-wider mb-4">Explore Pages</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="/" data-route="/" class="nav-link text-amber-100/90 hover:text-amber-300 transition-colors">Home</a></li>
+            <li><a href="/gallery" data-route="/gallery" class="nav-link text-amber-100/90 hover:text-amber-300 transition-colors">Gallery</a></li>
+            <li><a href="/rooms" data-route="/rooms" class="nav-link text-amber-100/90 hover:text-amber-300 transition-colors">Rooms</a></li>
+            <li><a href="/amenities" data-route="/amenities" class="nav-link text-amber-100/90 hover:text-amber-300 transition-colors">Amenities</a></li>
+            <li><a href="/location" data-route="/location" class="nav-link text-amber-100/90 hover:text-amber-300 transition-colors">Location</a></li>
+          </ul>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {NEARBY_LANDMARKS.map((place, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all"
-              >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#9A4E1A] bg-amber-900/10 px-3 py-1 rounded-full">
-                    {place.type}
-                  </span>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                    {place.time}
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold text-[#2C1E16] mb-1">{place.name}</h3>
-                <p className="text-sm font-semibold text-[#C86D2D] mb-2">{place.distance}</p>
-                <p className="text-sm text-[#5C4A3E] leading-relaxed">{place.desc}</p>
-              </div>
-            ))}
-          </div>
+        <div>
+          <h3 class="font-bold text-amber-300 text-xs uppercase tracking-wider mb-4">Pilgrim Desk</h3>
+          <ul class="space-y-2.5 text-sm text-amber-100/90">
+            <li>Mantralayam, Andhra Pradesh</li>
+            <li>Near Sri Raghavendra Swamy Mutt</li>
+            <li><a href="https://wa.me/919628074303" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300">WhatsApp: +91 9628074303</a></li>
+            <li><a href="tel:+919628074303" class="hover:text-amber-300">Phone: +91 9628074303</a></li>
+          </ul>
         </div>
       </div>
+
+      <div class="border-t border-amber-500/20 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-amber-200/80">
+        <p>&copy; 2026 Karnataka State Guest House, Mantralayam.</p>
+        <p>Built for Pilgrims Visiting Sri Raghavendra Swamy Mutt</p>
+      </div>
     </div>
-  );
-};
+  </footer>
 
-// ============================================================================
-// MAIN APPLICATION SHELL (HEADER, ROUTER WITHOUT '#', MODALS, FOOTER)
-// ============================================================================
+  <!-- Client-Side Router & Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. ROOMS, AMENITIES, SLIDES & GALLERY DATA
+    // =========================================================================
+    const PHOTO_URLS = {
+      deluxe: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80',
+      acRoom: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
+      vipSuite: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
+      dining: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80',
+      temple: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=900&q=80',
+      lounge: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80'
+    };
 
-export default function App() {
-  const [activePage, setActivePage] = useState(() =>
-    typeof window !== 'undefined' ? getPageFromPathname(window.location.pathname) : 'home'
-  );
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedRoomModal, setSelectedRoomModal] = useState(null);
+    function whatsappRoomUrl(roomName) {
+      const msg = encodeURIComponent(
+        `Namaskaram Karnataka State Guest House, I would like to book the ${roomName} in Mantralayam.`
+      );
+      return `https://wa.me/919628074303?text=${msg}`;
+    }
 
-  // Clean URL navigation without '#' symbol
-  const navigateTo = useCallback((pageId) => {
-    const target = NAV_ITEMS.find((item) => item.id === pageId) || NAV_ITEMS[0];
-    setActivePage(target.id);
-    setMobileMenuOpen(false);
+    const ROOMS_DATA = [
+      {
+        id: 'deluxe-room',
+        name: 'Deluxe Room',
+        popular: false,
+        description: 'Comfortable, no-frills rooms with the essentials covered.',
+        detailNote: 'Ideal for solo pilgrims, short overnight halts, and calm rest between temple visits.',
+        features: ['Free Wi-Fi', 'LCD TV', 'Attached Bathroom'],
+        image: PHOTO_URLS.deluxe
+      },
+      {
+        id: 'ac-room',
+        name: 'AC Room',
+        popular: true,
+        description: 'Air-conditioned comfort, useful through most of the year in Mantralayam.',
+        detailNote: 'Keeps families cool and refreshed after warm afternoons and early morning darshan.',
+        features: ['Air Conditioning', 'Free Wi-Fi', 'Room Service'],
+        image: PHOTO_URLS.acRoom
+      },
+      {
+        id: 'vip-suite',
+        name: 'VIP Suite',
+        popular: false,
+        description: 'Extra space and a dedicated level of service for longer stays.',
+        detailNote: 'Designed for extended family pilgrimages, senior elders, and spacious seating.',
+        features: ['VIP Treatment', 'Living Area', 'Breakfast Included'],
+        image: PHOTO_URLS.vipSuite
+      }
+    ];
 
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      try {
-        // Safely update clean path without '#'
-        if (window.location.pathname !== target.path) {
-          window.history.pushState({ page: target.id }, '', target.path);
+    const AMENITIES_DATA = [
+      {
+        title: 'Free Wi-Fi',
+        description: 'High-speed access across the property.',
+        iconPath: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0'
+      },
+      {
+        title: 'Parking',
+        description: 'Secure space for your vehicle.',
+        iconPath: 'M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0zM5 17H3v-6l2-5h11l3 5h2v6h-2m-4 0H9'
+      },
+      {
+        title: 'Restaurant',
+        description: 'South Indian meals and prasadam.',
+        iconPath: 'M12 6v6m0 0v6m0-6h6m-6 0H6'
+      },
+      {
+        title: '24/7 Service',
+        description: 'Round-the-clock front desk and room service.',
+        iconPath: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
+      },
+      {
+        title: 'Security',
+        description: 'CCTV coverage and on-site personnel.',
+        iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
+      },
+      {
+        title: 'Housekeeping',
+        description: 'Daily cleaning and laundry service.',
+        iconPath: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'
+      },
+      {
+        title: 'Tour Guidance',
+        description: 'Local help with Mutt timings and travel.',
+        iconPath: 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'
+      },
+      {
+        title: 'Special Care',
+        description: 'Extra assistance for elderly and disabled guests.',
+        iconPath: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
+      }
+    ];
+
+    const GALLERY_ITEMS = [
+      {
+        title: 'Deluxe Room Retreat',
+        category: 'Rooms',
+        caption: 'Clean, uncluttered room with attached bathroom, LCD TV, and Wi-Fi.',
+        image: PHOTO_URLS.deluxe
+      },
+      {
+        title: 'Air-Conditioned Pilgrim Room',
+        category: 'Rooms',
+        caption: 'Cool climate-controlled comfort suited to Mantralayam weather.',
+        image: PHOTO_URLS.acRoom
+      },
+      {
+        title: 'VIP Suite Living & Stay',
+        category: 'Rooms',
+        caption: 'Spacious suite layout with living area and breakfast included.',
+        image: PHOTO_URLS.vipSuite
+      },
+      {
+        title: 'Near Sri Raghavendra Swamy Mutt',
+        category: 'Mutt & Surroundings',
+        caption: 'Peaceful pilgrim atmosphere within a short walk of the Mutt.',
+        image: PHOTO_URLS.temple
+      },
+      {
+        title: 'South Indian Meals & Prasadam',
+        category: 'Dining & Lounge',
+        caption: 'Wholesome traditional South Indian meals served with warmth.',
+        image: PHOTO_URLS.dining
+      },
+      {
+        title: 'Calm Guest Lounge & Seating',
+        category: 'Dining & Lounge',
+        caption: 'Quiet common seating for families between darshan hours.',
+        image: PHOTO_URLS.lounge
+      }
+    ];
+
+    const HERO_SLIDES = [
+      {
+        badge: 'Sri Raghavendra Swamy Mutt • Mantralayam',
+        headline: "A stay built for the Mutt's pilgrims",
+        subheadline: 'A quiet stay, close to Sri Raghavendra Swamy Mutt',
+        description: 'Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.',
+        image: PHOTO_URLS.temple,
+        tag: 'Short Walk to the Mutt'
+      },
+      {
+        badge: 'Deluxe Room • AC Room • VIP Suite',
+        headline: "A stay built for the Mutt's pilgrims",
+        subheadline: 'A quiet stay, close to Sri Raghavendra Swamy Mutt',
+        description: 'Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.',
+        image: PHOTO_URLS.acRoom,
+        tag: 'Popular AC Comfort'
+      },
+      {
+        badge: '24/7 Service • South Indian Meals • Special Care',
+        headline: "A stay built for the Mutt's pilgrims",
+        subheadline: 'A quiet stay, close to Sri Raghavendra Swamy Mutt',
+        description: 'Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs.',
+        image: PHOTO_URLS.vipSuite,
+        tag: 'Family & Elder Friendly'
+      }
+    ];
+
+    // =========================================================================
+    // 2. IMAGE FALLBACK HANDLER
+    // =========================================================================
+    function handleImgFallback(imgEl, labelText) {
+      imgEl.onerror = null;
+      imgEl.parentElement.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-br from-[#4A151B] via-[#6E1E26] to-[#2B0B0F] flex flex-col items-center justify-center p-6 text-center text-amber-100">
+          <svg class="w-12 h-12 text-amber-300 mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="font-display-serif font-bold text-xl text-white">${labelText}</span>
+          <span class="text-xs text-amber-200/80 mt-1">Karnataka State Guest House • Mantralayam</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & CLEAN URL ROUTER (NO '#' EVER)
+    // =========================================================================
+    const VALID_ROUTES = ['/', '/gallery', '/rooms', '/amenities', '/location'];
+
+    const ROUTE_META = {
+      '/': { title: 'Home', label: 'Home Overview', group: 'Karnataka State Guest House' },
+      '/gallery': { title: 'Gallery', label: 'Photo Gallery', group: 'Property & Surroundings' },
+      '/rooms': { title: 'Rooms', label: 'Rooms & Suites', group: 'Accommodation' },
+      '/amenities': { title: 'Amenities', label: 'Included Amenities', group: 'Pilgrim Services' },
+      '/location': { title: 'Location', label: 'Mantralayam & Mutt Access', group: 'Directions & Arrival' }
+    };
+
+    let appState = {
+      currentRoute: '/',
+      heroSlide: 0,
+      heroPaused: false,
+      galleryFilter: 'All'
+    };
+
+    function normalizeRoute(path) {
+      if (!path) return '/';
+      const cleaned = String(path).split('#')[0].split('?')[0];
+      const matched = VALID_ROUTES.find((r) => r !== '/' && (cleaned === r || cleaned.endsWith(r)));
+      if (matched) return matched;
+      if (cleaned === '/' || cleaned.endsWith('/index.html') || cleaned === '') return '/';
+      return '/';
+    }
+
+    function navigateTo(route, pushHistory = true) {
+      const target = normalizeRoute(route);
+      appState.currentRoute = VALID_ROUTES.includes(target) ? target : '/';
+
+      if (pushHistory && window.location.protocol !== 'file:') {
+        try {
+          window.history.pushState({ route: appState.currentRoute }, '', appState.currentRoute);
+        } catch (err) {
+          // Safe in-memory fallback for restricted sandboxed contexts
         }
-      } catch (err) {
-        // Graceful fallback in restricted iframe environments; URL remains '#' free
+      }
+
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+      }
+
+      updateNavActiveState();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('popstate', (event) => {
+      const route = (event.state && event.state.route) ? event.state.route : window.location.pathname;
+      navigateTo(route, false);
+    });
+
+    function updateNavActiveState() {
+      document.querySelectorAll('.nav-link').forEach((el) => {
+        const r = el.getAttribute('data-route');
+        if (r === appState.currentRoute) {
+          el.classList.add('text-[#4A151B]', 'bg-amber-100/80', 'font-bold');
+        } else {
+          el.classList.remove('text-[#4A151B]', 'bg-amber-100/80', 'font-bold');
+        }
+      });
+    }
+
+    function renderRouteHeaderBar(route) {
+      if (route === '/') return '';
+      const meta = ROUTE_META[route] || { title: 'Page', label: route, group: 'Karnataka State Guest House' };
+      return `
+        <section class="bg-[#4A151B] text-amber-50 border-b border-amber-400/25">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div class="space-y-2">
+                <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold text-amber-200/85">
+                  <a href="/" data-route="/" class="nav-link hover:text-amber-300">Home</a>
+                  <span>/</span>
+                  <span>${meta.group}</span>
+                  <span>/</span>
+                  <span class="text-amber-300">${route}</span>
+                </nav>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h2 class="font-display-serif font-bold text-3xl sm:text-4xl text-white">${meta.title}</h2>
+                  <span class="px-3 py-1 rounded-full bg-white/10 border border-amber-300/30 text-amber-300 font-mono text-xs">${route}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${VALID_ROUTES.map((r) => {
+                  const m = ROUTE_META[r];
+                  const isActive = r === route;
+                  return `
+                    <a href="${r}" data-route="${r}" class="nav-link px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${isActive ? 'bg-amber-400 text-[#2B0B0F] font-bold' : 'bg-white/10 text-amber-100 hover:bg-white/20'}">
+                      ${m.title}
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 4. HERO AUTO-SLIDER
+    // =========================================================================
+    let sliderTimer = null;
+
+    function startHeroSlider() {
+      if (sliderTimer) clearInterval(sliderTimer);
+      sliderTimer = setInterval(() => {
+        if (appState.currentRoute === '/' && !appState.heroPaused) {
+          appState.heroSlide = (appState.heroSlide + 1) % HERO_SLIDES.length;
+          refreshHeroSlide();
+        }
+      }, 4500);
+    }
+
+    function goToSlide(index) {
+      appState.heroSlide = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+      refreshHeroSlide();
+      startHeroSlider();
+    }
+
+    function refreshHeroSlide() {
+      const target = document.getElementById('hero-slider-mount');
+      if (target) {
+        target.innerHTML = renderHeroSlideCard();
       }
     }
-  }, []);
 
-  // Listen for browser back/forward buttons
-  useEffect(() => {
-    const handlePopState = () => {
-      setActivePage(getPageFromPathname(window.location.pathname));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  const handleNavClick = (e, pageId) => {
-    e.preventDefault();
-    navigateTo(pageId);
-  };
-
-  return (
-    <div
-      className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#2C1E16] selection:bg-[#C86D2D] selection:text-white"
-      style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" }}
-    >
-      {/* Google Fonts Import for Heritage Serif + Clean Sans */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-      `}</style>
-
-      {/* TOP UTILITY BAR */}
-      <div className="bg-[#1F140E] text-stone-300 text-xs py-2 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-            <span>Near Sri Raghavendra Swamy Mutt, Mantralayam, AP</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <a
-              href={getWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-semibold"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              WhatsApp: {CONTACT_INFO.phoneDisplay}
-            </a>
-            <span className="hidden sm:inline text-white/20">|</span>
-            <a
-              href={CONTACT_INFO.telLink}
-              className="hidden sm:inline-flex items-center gap-1.5 text-amber-200 hover:text-white font-semibold"
-            >
-              <Phone className="w-3.5 h-3.5" />
-              24/7 Desk: {CONTACT_INFO.phoneDisplay}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* MAIN STICKY HEADER */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/90 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Brand Logo & Website Name */}
-            <a
-              href="/"
-              onClick={(e) => handleNavClick(e, 'home')}
-              className="flex items-center gap-3 group focus:outline-none"
-            >
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#C86D2D] to-[#8F4312] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform flex-shrink-0">
-                <Landmark className="w-6 h-6 text-amber-100" />
-              </div>
-              <div>
-                <span
-                  className="block text-base sm:text-lg lg:text-xl font-bold text-[#2C1E16] leading-tight tracking-tight"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Karnataka State Guest House
-                </span>
-                <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#9A4E1A]">
-                  Mantralayam Pilgrim Stay
-                </span>
-              </div>
-            </a>
-
-            {/* Desktop Navigation Links (No '#' in hrefs) */}
-            <nav className="hidden lg:flex items-center gap-1">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activePage === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={item.path}
-                    onClick={(e) => handleNavClick(e, item.id)}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-                      isActive
-                        ? 'bg-amber-50 text-[#9A4E1A] font-bold'
-                        : 'text-[#5C4A3E] hover:text-[#2C1E16] hover:bg-stone-100/80'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </nav>
-
-            {/* Header WhatsApp & Call Buttons */}
-            <div className="hidden md:flex items-center gap-2.5">
-              <a
-                href={CONTACT_INFO.telLink}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#2C1E16] bg-[#FAF7F2] hover:bg-stone-200/80 border border-stone-300 transition-colors"
-                title={`Call ${CONTACT_INFO.phoneDisplay}`}
-              >
-                <Phone className="w-4 h-4 text-[#C86D2D]" />
-                <span>Call</span>
-              </a>
-
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#1E8E4E] hover:bg-[#17733E] shadow-sm hover:shadow transition-all"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>WhatsApp: {CONTACT_INFO.phoneDisplay}</span>
-              </a>
-            </div>
-
-            {/* Mobile Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle Menu"
-              className="lg:hidden p-2.5 rounded-xl text-[#2C1E16] hover:bg-stone-100 transition-colors cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-stone-200 px-4 pt-3 pb-6 space-y-2 shadow-xl">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activePage === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.path}
-                  onClick={(e) => handleNavClick(e, item.id)}
-                  className={`block px-4 py-3 rounded-xl text-base font-semibold ${
-                    isActive
-                      ? 'bg-amber-50 text-[#9A4E1A] font-bold'
-                      : 'text-[#2C1E16] hover:bg-stone-50'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-
-            <div className="pt-4 mt-3 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-sm text-white bg-[#1E8E4E]"
-              >
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp: {CONTACT_INFO.phoneDisplay}
-              </a>
-              <a
-                href={CONTACT_INFO.telLink}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-sm text-[#2C1E16] bg-[#FAF7F2] border border-stone-300"
-              >
-                <Phone className="w-4 h-4 text-[#C86D2D]" />
-                Call Now
-              </a>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* ACTIVE PAGE CONTENT */}
-      <main className="flex-1">
-        {activePage === 'home' && (
-          <HomePage navigateTo={navigateTo} onSelectRoom={setSelectedRoomModal} />
-        )}
-        {activePage === 'gallery' && <GalleryPage />}
-        {activePage === 'rooms' && <RoomsPage onSelectRoom={setSelectedRoomModal} />}
-        {activePage === 'amenities' && <AmenitiesPage />}
-        {activePage === 'location' && <LocationPage />}
-      </main>
-
-      {/* ROOM DETAILS QUICK MODAL */}
-      {selectedRoomModal && (
+    function renderHeroSlideCard() {
+      const slide = HERO_SLIDES[appState.heroSlide];
+      return `
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSelectedRoomModal(null)}
+          onmouseenter="appState.heroPaused = true;"
+          onmouseleave="appState.heroPaused = false;"
+          class="bg-gradient-to-br from-[#4A151B] via-[#5E1921] to-[#29090D] text-white rounded-3xl overflow-hidden shadow-2xl border border-amber-400/30"
         >
-          <div
-            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200 max-h-[90vh] flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative h-56 sm:h-64 flex-shrink-0">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div class="lg:col-span-7 p-7 sm:p-12 lg:p-14 space-y-6">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+                ${slide.badge}
+              </span>
+
+              <h1 class="font-display-serif font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.08] text-white">
+                ${slide.headline}
+              </h1>
+
+              <p class="text-amber-200 font-semibold text-base sm:text-xl">
+                ${slide.subheadline}
+              </p>
+
+              <p class="text-amber-50/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+                ${slide.description}
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                <a
+                  href="https://wa.me/919628074303?text=Namaskaram%20Karnataka%20State%20Guest%20House%2C%20I%20would%20like%20to%20book%20a%20stay%20in%20Mantralayam."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-6 py-3.5 rounded-xl bg-[#1F6E43] hover:bg-[#165432] text-white font-bold text-sm shadow-lg transition-all"
+                >
+                  Book on WhatsApp (+91 9628074303)
+                </a>
+                <a
+                  href="tel:+919628074303"
+                  class="px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#2B0B0F] font-bold text-sm shadow-lg transition-all"
+                >
+                  Call +91 9628074303
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 relative h-72 sm:h-96 lg:h-full min-h-[340px] bg-stone-900 overflow-hidden">
               <img
-                src={selectedRoomModal.image}
-                alt={selectedRoomModal.name}
-                className="w-full h-full object-cover"
+                src="${slide.image}"
+                alt="${slide.tag}"
+                onerror="handleImgFallback(this, '${slide.tag}')"
+                class="w-full h-full object-cover object-center transition-all duration-700"
               />
-              <button
-                type="button"
-                onClick={() => setSelectedRoomModal(null)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-5 h-5" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#29090D]/80 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                <span class="px-3.5 py-1.5 rounded-xl bg-[#29090D]/90 border border-amber-300/30 text-amber-300 text-xs font-bold">
+                  ${slide.tag}
+                </span>
+                <span class="px-3 py-1 rounded-xl bg-white/15 backdrop-blur-sm text-white text-xs font-semibold">
+                  Slide ${appState.heroSlide + 1} / ${HERO_SLIDES.length}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Indicators -->
+          <div class="px-7 sm:px-12 py-4 bg-[#2E0B0F] border-t border-amber-400/20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              ${HERO_SLIDES.map((_, idx) => `
+                <button
+                  type="button"
+                  onclick="goToSlide(${idx})"
+                  aria-label="Go to slide ${idx + 1}"
+                  class="h-2.5 rounded-full transition-all ${idx === appState.heroSlide ? 'w-9 bg-amber-400' : 'w-2.5 bg-white/30 hover:bg-white/50'}"
+                ></button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="goToSlide(appState.heroSlide - 1)" aria-label="Previous Slide" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
               </button>
-              {selectedRoomModal.popular && (
-                <span className="absolute top-4 left-4 bg-[#C86D2D] text-white text-xs font-bold uppercase px-3.5 py-1 rounded-full">
+              <button type="button" onclick="goToSlide(appState.heroSlide + 1)" aria-label="Next Slide" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. REUSABLE ROOM CARD & AMENITIES SECTIONS
+    // =========================================================================
+    function renderRoomCard(room) {
+      return `
+        <div class="bg-[#FFFDF9] rounded-3xl border border-amber-900/15 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+          <div>
+            <div class="relative h-56 w-full overflow-hidden bg-stone-200">
+              <img
+                src="${room.image}"
+                alt="${room.name}"
+                loading="lazy"
+                onerror="handleImgFallback(this, '${room.name}')"
+                class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+              />
+              ${room.popular ? `
+                <span class="absolute top-3.5 right-3.5 px-3.5 py-1 rounded-full bg-amber-400 text-[#2B0B0F] text-xs font-extrabold uppercase tracking-wider shadow">
                   Popular
                 </span>
-              )}
+              ` : ''}
             </div>
 
-            <div className="p-6 sm:p-8 overflow-y-auto">
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div>
-                  <h3
-                    className="text-2xl sm:text-3xl font-bold text-[#2C1E16]"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    {selectedRoomModal.name}
-                  </h3>
-                  <p className="text-sm font-medium text-[#C86D2D]">{selectedRoomModal.tagline}</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-2xl font-bold text-[#2C1E16]">
-                    ₹{selectedRoomModal.pricePerNight.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-xs text-[#5C4A3E] block">/ night</span>
-                </div>
-              </div>
+            <div class="p-6 sm:p-7 space-y-4">
+              <h3 class="font-display-serif font-bold text-2xl sm:text-3xl text-[#4A151B]">${room.name}</h3>
+              <p class="text-sm text-stone-700 leading-relaxed font-medium">${room.description}</p>
+              <p class="text-xs text-stone-500 leading-relaxed">${room.detailNote}</p>
 
-              <p className="text-sm text-[#5C4A3E] leading-relaxed mb-5">
-                {selectedRoomModal.longDescription}
-              </p>
+              <ul class="pt-2 space-y-2 border-t border-amber-900/10 text-sm text-stone-800">
+                ${room.features.map((feat) => `
+                  <li class="flex items-center gap-2.5 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#9A7414]"></span>
+                    <span>${feat}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6">
-                {selectedRoomModal.fullFeatures.map((feat, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-sm text-[#2C1E16]">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{feat}</span>
+          <div class="px-6 sm:px-7 pb-7 pt-2 flex flex-col sm:flex-row gap-2.5">
+            <a
+              href="${whatsappRoomUrl(room.name)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 text-center py-3 px-4 rounded-xl bg-[#1F6E43] hover:bg-[#165432] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
+            >
+              Book on WhatsApp
+            </a>
+            <a
+              href="tel:+919628074303"
+              class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#4A151B] border border-amber-900/20 font-bold text-xs sm:text-sm text-center transition-colors"
+            >
+              Call
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoomsSection() {
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <div class="max-w-3xl mb-10">
+            <span class="text-xs font-bold uppercase tracking-widest text-[#9A7414]">Accommodation Options</span>
+            <h2 class="font-display-serif font-bold text-3xl sm:text-5xl text-[#4A151B] mt-1">Rooms for every kind of visit</h2>
+            <p class="text-stone-700 text-base sm:text-lg mt-2">
+              From a simple overnight halt to a longer stay with family — pick what fits your trip.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            ${ROOMS_DATA.map(renderRoomCard).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAmenitiesSection() {
+      return `
+        <section class="bg-[#FFFDF9] border-y border-amber-900/15 py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-12">
+              <span class="text-xs font-bold uppercase tracking-widest text-[#9A7414]">What's included</span>
+              <h2 class="font-display-serif font-bold text-3xl sm:text-5xl text-[#4A151B] mt-1">Everything a pilgrim stay needs</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${AMENITIES_DATA.map((item) => `
+                <div class="bg-[#FAF6EF] rounded-2xl p-6 border border-amber-900/15 hover:border-[#9A7414] transition-all">
+                  <div class="w-11 h-11 rounded-xl bg-[#4A151B] text-amber-300 flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="${item.iconPath}" />
+                    </svg>
                   </div>
-                ))}
-              </div>
+                  <h3 class="font-display-serif font-bold text-2xl text-[#4A151B]">${item.title}</h3>
+                  <p class="text-sm text-stone-700 mt-1.5 leading-relaxed">${item.description}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-stone-100">
-                <a
-                  href={getWhatsAppUrl(selectedRoomModal.whatsappMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-white bg-[#1E8E4E] hover:bg-[#17733E]"
+    // =========================================================================
+    // 6. DEDICATED PAGE VIEWS
+    // =========================================================================
+    function renderHomeView() {
+      return `
+        <!-- 1. Auto-Slider Hero Banner -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8">
+          <div id="hero-slider-mount">
+            ${renderHeroSlideCard()}
+          </div>
+        </section>
+
+        <!-- 2. Pilgrim Welcome & Walkability Overview -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="bg-[#FFFDF9] rounded-3xl p-7 sm:p-10 border border-amber-900/15 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-8 space-y-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-[#9A7414]">Pilgrim Welcome</span>
+              <h2 class="font-display-serif font-bold text-3xl sm:text-4xl text-[#4A151B]">
+                A quiet stay, close to Sri Raghavendra Swamy Mutt
+              </h2>
+              <p class="text-stone-700 text-sm sm:text-base leading-relaxed">
+                Karnataka State Guest House keeps things simple for pilgrims visiting Mantralayam — clean rooms, a short walk to the Mutt, and staff who know exactly what your trip needs. Whether arriving early for morning rituals or travelling with elders and children, our setting supports unhurried rest.
+              </p>
+            </div>
+            <div class="lg:col-span-4 grid grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-[#FAF6EF] border border-amber-900/10 text-center">
+                <span class="font-display-serif font-bold text-3xl text-[#4A151B] block">Short Walk</span>
+                <span class="text-xs text-stone-600 mt-1 block">To Sri Raghavendra Swamy Mutt</span>
+              </div>
+              <div class="p-5 rounded-2xl bg-[#FAF6EF] border border-amber-900/10 text-center">
+                <span class="font-display-serif font-bold text-3xl text-[#4A151B] block">24/7 Care</span>
+                <span class="text-xs text-stone-600 mt-1 block">Front Desk &amp; Elder Support</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Rooms for Every Kind of Visit -->
+        ${renderRoomsSection()}
+
+        <!-- 4. What's Included / Everything a Pilgrim Stay Needs -->
+        ${renderAmenitiesSection()}
+
+        <!-- 5. Photo Gallery Preview & Pilgrim Stay Planning Notes -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-[#9A7414]">Inside &amp; Around</span>
+              <h2 class="font-display-serif font-bold text-3xl sm:text-4xl text-[#4A151B] mt-1">Gallery &amp; Pilgrim Trip Notes</h2>
+            </div>
+            <a href="/gallery" data-route="/gallery" class="nav-link px-5 py-2.5 rounded-xl bg-[#4A151B] text-amber-200 hover:bg-[#6E1E26] text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto">
+              Open Full Gallery
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            ${GALLERY_ITEMS.slice(0, 3).map((g) => `
+              <div class="bg-[#FFFDF9] rounded-2xl overflow-hidden border border-amber-900/15 shadow-sm">
+                <div class="h-48 overflow-hidden bg-stone-200">
+                  <img src="${g.image}" alt="${g.title}" loading="lazy" onerror="handleImgFallback(this, '${g.title}')" class="w-full h-full object-cover" />
+                </div>
+                <div class="p-5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#9A7414]">${g.category}</span>
+                  <h3 class="font-display-serif font-bold text-xl text-[#4A151B] mt-1">${g.title}</h3>
+                  <p class="text-xs text-stone-600 mt-1 leading-relaxed">${g.caption}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-[#FFFDF9] rounded-2xl p-6 border border-amber-900/15">
+              <h3 class="font-display-serif font-bold text-2xl text-[#4A151B]">Morning Darshan &amp; Mutt Routine</h3>
+              <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+                Staying a short walk from Sri Raghavendra Swamy Mutt allows pilgrims to step out comfortably for early morning visits, return for rest or South Indian meals, and head back without long commutes.
+              </p>
+            </div>
+            <div class="bg-[#FFFDF9] rounded-2xl p-6 border border-amber-900/15">
+              <h3 class="font-display-serif font-bold text-2xl text-[#4A151B]">Family &amp; Senior Pilgrim Comfort</h3>
+              <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+                With 24/7 front desk service, elevator/ground-friendly access support, daily housekeeping, and special care for elderly and disabled guests, families can focus peacefully on their pilgrimage.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Location & Proximity Strip -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+          <div class="bg-gradient-to-r from-[#4A151B] to-[#6E1E26] text-white rounded-3xl p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-amber-400/30">
+            <div class="space-y-2 max-w-2xl">
+              <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Mantralayam Location</span>
+              <h2 class="font-display-serif font-bold text-3xl sm:text-4xl text-white">
+                Close to Sri Raghavendra Swamy Mutt
+              </h2>
+              <p class="text-amber-100/90 text-sm sm:text-base">
+                Plan your arrival, check walking proximity to the Mutt, or reserve your room directly via WhatsApp or phone.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="/location" data-route="/location" class="nav-link px-5 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition-colors">
+                Location Details
+              </a>
+              <a href="https://wa.me/919628074303?text=Namaskaram%20Karnataka%20State%20Guest%20House%2C%20please%20share%20location%20and%20room%20availability." target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-xl bg-[#1F6E43] hover:bg-[#165432] text-white font-bold text-xs sm:text-sm transition-colors">
+                WhatsApp: +91 9628074303
+              </a>
+              <a href="tel:+919628074303" class="px-5 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#2B0B0F] font-bold text-xs sm:text-sm transition-colors">
+                Call +91 9628074303
+              </a>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGalleryView() {
+      const categories = ['All', 'Rooms', 'Mutt & Surroundings', 'Dining & Lounge'];
+      const filtered = appState.galleryFilter === 'All'
+        ? GALLERY_ITEMS
+        : GALLERY_ITEMS.filter((item) => item.category === appState.galleryFilter);
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <p class="text-stone-700 text-base max-w-2xl">
+                Explore views of our pilgrim rooms, dining spaces, and calm surroundings near Sri Raghavendra Swamy Mutt in Mantralayam.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${categories.map((cat) => `
+                <button
+                  type="button"
+                  onclick="setGalleryCategory('${cat}')"
+                  class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${appState.galleryFilter === cat ? 'bg-[#4A151B] text-amber-300 shadow' : 'bg-[#FFFDF9] text-stone-700 border border-amber-900/15 hover:bg-amber-50'}"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  ${cat}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            ${filtered.map((item) => `
+              <div class="bg-[#FFFDF9] rounded-3xl overflow-hidden border border-amber-900/15 shadow-sm hover:shadow-lg transition-all">
+                <div class="h-60 overflow-hidden bg-stone-200">
+                  <img
+                    src="${item.image}"
+                    alt="${item.title}"
+                    loading="lazy"
+                    onerror="handleImgFallback(this, '${item.title}')"
+                    class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div class="p-6 space-y-2">
+                  <span class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-[#6E1E26] text-xs font-bold">${item.category}</span>
+                  <h3 class="font-display-serif font-bold text-2xl text-[#4A151B]">${item.title}</h3>
+                  <p class="text-sm text-stone-600 leading-relaxed">${item.caption}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setGalleryCategory(cat) {
+      appState.galleryFilter = cat;
+      renderView();
+    }
+
+    function renderRoomsView() {
+      return `
+        <div class="space-y-6">
+          ${renderRoomsSection()}
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div class="bg-[#FFFDF9] rounded-3xl border border-amber-900/15 overflow-hidden shadow-sm">
+              <div class="p-6 sm:p-8 border-b border-amber-900/10">
+                <h3 class="font-display-serif font-bold text-3xl text-[#4A151B]">Quick Room Comparison</h3>
+                <p class="text-sm text-stone-600 mt-1">Select the room type that suits your family or solo pilgrimage to Mantralayam.</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-[#4A151B] text-amber-200 text-xs uppercase tracking-wider">
+                      <th class="py-4 px-6">Room Category</th>
+                      <th class="py-4 px-6">Summary</th>
+                      <th class="py-4 px-6">Included Highlights</th>
+                      <th class="py-4 px-6">Booking</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-amber-900/10">
+                    ${ROOMS_DATA.map((r) => `
+                      <tr class="hover:bg-amber-50/50">
+                        <td class="py-4 px-6 font-display-serif font-bold text-xl text-[#4A151B]">
+                          ${r.name}
+                          ${r.popular ? '<span class="ml-2 px-2.5 py-0.5 rounded-full bg-amber-400 text-[#2B0B0F] font-sans text-[11px] font-extrabold">Popular</span>' : ''}
+                        </td>
+                        <td class="py-4 px-6 text-stone-700">${r.description}</td>
+                        <td class="py-4 px-6 text-stone-700">${r.features.join(' • ')}</td>
+                        <td class="py-4 px-6">
+                          <a href="${whatsappRoomUrl(r.name)}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-[#1F6E43] hover:bg-[#165432] text-white font-bold text-xs">
+                            Book on WhatsApp
+                          </a>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAmenitiesView() {
+      return `
+        <div class="space-y-8">
+          ${renderAmenitiesSection()}
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div class="bg-[#FFFDF9] rounded-3xl p-8 border border-amber-900/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <h3 class="font-display-serif font-bold text-3xl text-[#4A151B]">Need Assistance for Elders or Special Care?</h3>
+                <p class="text-sm text-stone-700 leading-relaxed">
+                  Our team provides extra assistance for elderly and disabled guests, round-the-clock front desk support, South Indian meals and prasadam, and local guidance on Mutt timings.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3 shrink-0">
+                <a href="https://wa.me/919628074303?text=Namaskaram%20Karnataka%20State%20Guest%20House%2C%20I%20need%20assistance%20with%20amenities%20and%20special%20care%20for%20my%20stay." target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#1F6E43] text-white font-bold text-xs sm:text-sm">
                   Book on WhatsApp
                 </a>
-                <a
-                  href={CONTACT_INFO.telLink}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-[#2C1E16] bg-[#FAF7F2] border border-stone-300"
-                >
-                  <Phone className="w-4 h-4 text-[#C86D2D]" />
-                  Call {CONTACT_INFO.phoneDisplay}
+                <a href="tel:+919628074303" class="px-5 py-3 rounded-xl bg-[#4A151B] text-amber-200 font-bold text-xs sm:text-sm">
+                  Call +91 9628074303
                 </a>
               </div>
             </div>
-          </div>
+          </section>
         </div>
-      )}
+      `;
+    }
 
-      {/* COMPREHENSIVE FOOTER */}
-      <footer className="bg-[#1F140E] text-stone-300 border-t border-white/10 pb-20 md:pb-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-            {/* Brand Column */}
-            <div className="lg:col-span-5">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-[#C86D2D] text-white flex items-center justify-center">
-                  <Landmark className="w-5 h-5" />
-                </div>
-                <span
-                  className="text-xl font-bold text-white"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  {CONTACT_INFO.name}
-                </span>
-              </div>
-              <p className="text-sm text-stone-400 leading-relaxed max-w-md mb-6">
-                A quiet stay, close to Sri Raghavendra Swamy Mutt. Clean rooms, Satvik South
-                Indian dining, and warm pilgrim hospitality in the heart of Mantralayam.
+    function renderLocationView() {
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div class="lg:col-span-7 bg-[#FFFDF9] rounded-3xl p-8 sm:p-10 border border-amber-900/15 shadow-sm space-y-5">
+              <span class="text-xs font-bold uppercase tracking-widest text-[#9A7414]">Mantralayam Pilgrim Hub</span>
+              <h3 class="font-display-serif font-bold text-3xl sm:text-4xl text-[#4A151B]">
+                Close to Sri Raghavendra Swamy Mutt
+              </h3>
+              <p class="text-stone-700 text-sm sm:text-base leading-relaxed">
+                Karnataka State Guest House is situated in Mantralayam to offer pilgrims a peaceful base within a short walk of Sri Raghavendra Swamy Mutt. Guests enjoy straightforward access to temple routines while staying in a calm, well-managed setting.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href={getWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1E8E4E] hover:bg-[#17733E] transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  WhatsApp: {CONTACT_INFO.phoneDisplay}
-                </a>
-                <a
-                  href={CONTACT_INFO.telLink}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-colors"
-                >
-                  <Phone className="w-4 h-4 text-amber-300" />
-                  Call Desk
-                </a>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-2xl bg-[#FAF6EF] border border-amber-900/10">
+                  <h4 class="font-bold text-sm text-[#4A151B]">Mutt Proximity</h4>
+                  <p class="text-xs text-stone-600 mt-1">Short walk to Sri Raghavendra Swamy Mutt for morning and evening visits.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#FAF6EF] border border-amber-900/10">
+                  <h4 class="font-bold text-sm text-[#4A151B]">Arrival &amp; Parking</h4>
+                  <p class="text-xs text-stone-600 mt-1">Secure parking space for vehicles and 24/7 front desk arrival help.</p>
+                </div>
               </div>
             </div>
 
-            {/* Quick Pages */}
-            <div className="lg:col-span-3">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-amber-300 mb-4">
-                Explore Pages
-              </h4>
-              <ul className="space-y-2.5 text-sm">
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={item.path}
-                      onClick={(e) => handleNavClick(e, item.id)}
-                      className="text-stone-300 hover:text-amber-300 transition-colors"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+            <div class="lg:col-span-5 bg-[#4A151B] text-amber-50 rounded-3xl p-8 sm:p-10 border border-amber-400/30 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Direct Reservation &amp; Directions</span>
+                <h3 class="font-display-serif font-bold text-3xl text-white">Speak With Us</h3>
+                <p class="text-sm text-amber-100/90 leading-relaxed">
+                  Reach out directly for room availability, Mutt timings guidance, and arrival directions in Mantralayam.
+                </p>
+                <div class="pt-2 space-y-2 text-sm">
+                  <p><strong class="text-amber-300">WhatsApp:</strong> +91 9628074303</p>
+                  <p><strong class="text-amber-300">Call:</strong> +91 9628074303</p>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <a href="https://wa.me/919628074303?text=Namaskaram%20Karnataka%20State%20Guest%20House%2C%20I%20would%20like%20to%20book%20a%20stay%20in%20Mantralayam." target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3.5 px-5 rounded-xl bg-[#1F6E43] hover:bg-[#165432] text-white font-bold text-sm transition-colors">
+                  Book on WhatsApp (+91 9628074303)
+                </a>
+                <a href="tel:+919628074303" class="block w-full text-center py-3.5 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#2B0B0F] font-bold text-sm transition-colors">
+                  Call +91 9628074303
+                </a>
+              </div>
             </div>
-
-            {/* Contact & Location Info */}
-            <div className="lg:col-span-4">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-amber-300 mb-4">
-                Contact & Location
-              </h4>
-              <ul className="space-y-3 text-sm text-stone-300">
-                <li className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#C86D2D] mt-1 flex-shrink-0" />
-                  <span>{CONTACT_INFO.address}</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-[#C86D2D] flex-shrink-0" />
-                  <a href={CONTACT_INFO.telLink} className="hover:text-white font-semibold">
-                    {CONTACT_INFO.phoneDisplay}
-                  </a>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-[#C86D2D] flex-shrink-0" />
-                  <span>24/7 Front Desk • Check-in 12:00 PM</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
-            <p>
-              © {new Date().getFullYear()} {CONTACT_INFO.name}, Mantralayam. All rights reserved.
-            </p>
-            <p>Sri Guru Raghavendraya Namaha • Pilgrim Hospitality</p>
           </div>
         </div>
-      </footer>
+      `;
+    }
 
-      {/* STICKY MOBILE BOTTOM ACTION BAR (WhatsApp + Call) */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 p-2.5 grid grid-cols-2 gap-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
-        <a
-          href={CONTACT_INFO.telLink}
-          className="flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-[#2C1E16] bg-[#FAF7F2] border border-stone-300"
-        >
-          <Phone className="w-4 h-4 text-[#C86D2D]" />
-          Call Now
-        </a>
-        <a
-          href={getWhatsAppUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-[#1E8E4E]"
-        >
-          <MessageCircle className="w-4 h-4" />
-          WhatsApp
-        </a>
-      </div>
-    </div>
-  );
-}
+    function renderView() {
+      const root = document.getElementById('app-root');
+      const route = appState.currentRoute;
+      const headerBar = renderRouteHeaderBar(route);
+      let bodyHtml = '';
+
+      switch (route) {
+        case '/gallery':
+          bodyHtml = renderGalleryView();
+          break;
+        case '/rooms':
+          bodyHtml = renderRoomsView();
+          break;
+        case '/amenities':
+          bodyHtml = renderAmenitiesView();
+          break;
+        case '/location':
+          bodyHtml = renderLocationView();
+          break;
+        case '/':
+        default:
+          bodyHtml = renderHomeView();
+          break;
+      }
+
+      root.innerHTML = headerBar + bodyHtml;
+    }
+
+    // =========================================================================
+    // 7. EVENT DELEGATION & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('.nav-link');
+      if (link) {
+        e.preventDefault();
+        const route = link.getAttribute('data-route') || link.getAttribute('href');
+        navigateTo(route, true);
+      }
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-drawer').classList.toggle('hidden');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const initial = normalizeRoute(window.location.pathname);
+      appState.currentRoute = VALID_ROUTES.includes(initial) ? initial : '/';
+      if (window.location.protocol !== 'file:' && window.location.pathname !== appState.currentRoute) {
+        try {
+          window.history.replaceState({ route: appState.currentRoute }, '', appState.currentRoute);
+        } catch (err) {
+          // Safe fallback in restricted contexts
+        }
+      }
+      updateNavActiveState();
+      renderView();
+      startHeroSlider();
+    });
+  </script>
+</body>
+</html>
